@@ -99,7 +99,7 @@ def historial():
 
 @rutas.get("/historial/<int:numero>")
 def comprobante(numero):
-    # Un número enorme no cabe en SQLite; se trata como inexistente.
+    # Un número enorme no cabe en BIGINT; se trata como inexistente.
     venta = _reportes().comprobante(numero) if numero < 2**63 else None
     if venta is None:
         abort(404)

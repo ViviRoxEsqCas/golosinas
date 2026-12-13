@@ -1,52 +1,82 @@
-"""Acceso a la base de datos SQLite para los requisitos del proyecto."""
+"""Acceso a la base de datos PostgreSQL para los requisitos del proyecto."""
 
-import sqlite3
 from dataclasses import replace
 from datetime import datetime
+
+import psycopg
+from psycopg import sql
 
 from tienda.errores import StockInsuficienteError
 from tienda.modelos import Producto
 
+# Error base de la capa de datos: las demás capas lo usan sin importar psycopg.
+ErrorBaseDatos = psycopg.Error
+
+# BIGINT conserva el rango de 64 bits que tenía SQLite con INTEGER.
 ESQUEMA = """
 CREATE TABLE IF NOT EXISTS productos (
     codigo          TEXT PRIMARY KEY,
     nombre          TEXT NOT NULL,
-    precio_centimos INTEGER NOT NULL CHECK (precio_centimos > 0),
-    stock           INTEGER NOT NULL CHECK (stock >= 0)
+    precio_centimos BIGINT NOT NULL CHECK (precio_centimos > 0),
+    stock           BIGINT NOT NULL CHECK (stock >= 0)
 );
 CREATE TABLE IF NOT EXISTS ventas (
-    numero          INTEGER PRIMARY KEY AUTOINCREMENT,
+    numero          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     fecha           TEXT NOT NULL,
-    total_centimos  INTEGER NOT NULL
+    total_centimos  BIGINT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS detalle_venta (
-    numero_venta    INTEGER NOT NULL REFERENCES ventas (numero),
+    numero_venta    BIGINT NOT NULL REFERENCES ventas (numero),
     codigo          TEXT NOT NULL,
     nombre          TEXT NOT NULL,  -- como se llamaba al venderlo
-    cantidad        INTEGER NOT NULL CHECK (cantidad > 0),
-    precio_centimos INTEGER NOT NULL,
+    cantidad        BIGINT NOT NULL CHECK (cantidad > 0),
+    precio_centimos BIGINT NOT NULL,
     PRIMARY KEY (numero_venta, codigo)
 );
 """
 
 
 class Repositorio:
-    """Guarda y consulta productos y ventas."""
+    """Guarda y consulta productos y ventas.
 
-    def __init__(self, ruta=":memory:"):
+    `dsn` es la dirección de conexión, por ejemplo
+    "postgresql://usuario:clave@localhost:5432/golosinas".
+    `esquema` separa conjuntos de datos dentro de la misma base (la demostración
+    de 500 productos y cada prueba usan el suyo).
+    """
+
+    def __init__(self, dsn, esquema="public"):
+        self.esquema = esquema
+        # autocommit: cada consulta suelta se confirma sola y no deja una
+        # transacción abierta; las escrituras usan transaction() explícito.
         # El servidor web atiende en varios hilos; la aplicación los pone en
         # fila con un candado, así que pueden compartir la conexión.
-        self.conexion = sqlite3.connect(ruta, check_same_thread=False)
-        self.conexion.execute("PRAGMA foreign_keys = ON")
-        self.conexion.executescript(ESQUEMA)
+        self.conexion = psycopg.connect(dsn, autocommit=True)
+        try:
+            nombre = sql.Identifier(esquema)
+            self.conexion.execute(
+                sql.SQL("CREATE SCHEMA IF NOT EXISTS {}").format(nombre))
+            self.conexion.execute(
+                sql.SQL("SET search_path TO {}").format(nombre))
+            self.conexion.execute(ESQUEMA)
+        except psycopg.Error:
+            self.conexion.close()
+            raise
 
     def cerrar(self):
         self.conexion.close()
 
+    def borrar_esquema(self):
+        """Elimina el esquema y todos sus datos (lo usan las pruebas y la demo)."""
+        self.conexion.execute(
+            sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(
+                sql.Identifier(self.esquema)))
+
     def agregar_producto(self, producto):
-        with self.conexion:  # confirma al salir; revierte si hay un error
+        with self.conexion.transaction():  # confirma al salir; revierte si hay error
             self.conexion.execute(
-                "INSERT INTO productos VALUES (?, ?, ?, ?)",
+                "INSERT INTO productos (codigo, nombre, precio_centimos, stock) "
+                "VALUES (%s, %s, %s, %s)",
                 (producto.codigo, producto.nombre,
                  producto.precio_centimos, producto.stock),
             )
@@ -55,7 +85,7 @@ class Repositorio:
         """Devuelve el Producto con ese código, o None si no existe."""
         fila = self.conexion.execute(
             "SELECT codigo, nombre, precio_centimos, stock "
-            "FROM productos WHERE codigo = ?",
+            "FROM productos WHERE codigo = %s",
             (codigo,),
         ).fetchone()
         if fila is None:
@@ -79,26 +109,28 @@ class Repositorio:
         Devuelve la venta con su número y fecha.
         """
         fecha = datetime.now().isoformat(sep=" ", timespec="seconds")
-        with self.conexion:
+        with self.conexion.transaction():
             numero = self.conexion.execute(
-                "INSERT INTO ventas (fecha, total_centimos) VALUES (?, ?)",
+                "INSERT INTO ventas (fecha, total_centimos) VALUES (%s, %s) "
+                "RETURNING numero",
                 (fecha, venta.total_centimos),
-            ).lastrowid
+            ).fetchone()[0]
             for linea in venta.lineas:
                 self._descontar_stock(linea)
                 self.conexion.execute(
-                    "INSERT INTO detalle_venta VALUES (?, ?, ?, ?, ?)",
+                    "INSERT INTO detalle_venta (numero_venta, codigo, nombre, "
+                    "cantidad, precio_centimos) VALUES (%s, %s, %s, %s, %s)",
                     (numero, linea.codigo, linea.nombre,
                      linea.cantidad, linea.precio_centimos),
                 )
         return replace(venta, numero=numero, fecha=fecha)
 
     def _descontar_stock(self, linea):
-        # La condición "stock >= ?" es una segunda barrera contra la sobreventa,
+        # La condición "stock >= %s" es una segunda barrera contra la sobreventa,
         # útil si dos programas usan la misma base de datos.
         cursor = self.conexion.execute(
-            "UPDATE productos SET stock = stock - ? "
-            "WHERE codigo = ? AND stock >= ?",
+            "UPDATE productos SET stock = stock - %s "
+            "WHERE codigo = %s AND stock >= %s",
             (linea.cantidad, linea.codigo, linea.cantidad),
         )
         if cursor.rowcount != 1:

@@ -33,15 +33,38 @@ python main.py --basico
 
 ## Instalación
 
-Se necesita **Python 3.9 o superior**. Desde la carpeta del proyecto:
+Se necesita **Python 3.9 o superior** y un servidor **PostgreSQL 12 o superior** (probado en la 16).
+Desde la carpeta del proyecto:
 
 ```
 python -m pip install -r requirements.txt
 ```
 
-En Windows puede escribir `py` en lugar de `python`; en Linux y macOS, `python3`.
-Si Linux responde `externally-managed-environment`, cree antes un entorno virtual:
-`python3 -m venv .venv` y `source .venv/bin/activate`.
+**1. Crear la base de datos.** Si no tiene PostgreSQL, una forma rápida es Docker:
+
+```
+docker run --name golosinas-pg -e POSTGRES_PASSWORD=clave -e POSTGRES_DB=golosinas -p 5432:5432 -d postgres:16
+docker exec golosinas-pg createdb -U postgres golosinas_test
+```
+
+Con un PostgreSQL ya instalado: `createdb golosinas` y `createdb golosinas_test`.
+
+**2. Indicar la dirección de conexión** (la plantilla está en `.env.example`):
+
+```
+# Linux y macOS
+export DATABASE_URL="postgresql://postgres:clave@localhost:5432/golosinas"
+
+# Windows (PowerShell)
+$env:DATABASE_URL = "postgresql://postgres:clave@localhost:5432/golosinas"
+
+# Windows (cmd)
+set DATABASE_URL=postgresql://postgres:clave@localhost:5432/golosinas
+```
+
+También puede usar `python main.py --dsn "postgresql://..."`. **No suba contraseñas a
+GitHub**: `.env` está en `.gitignore`, pero la dirección con clave no debe escribirse en
+ningún archivo que se publique.
 
 ## Ejecución
 
@@ -53,21 +76,30 @@ Se abre el navegador en `http://127.0.0.1:5000`. Para detener el sistema, pulse 
 en la consola. Si el puerto está ocupado (en macOS suele estarlo el 5000), use
 `python main.py --puerto 8000`.
 
-La primera vez se crea `golosinas_bolivia.db` con 12 golosinas bolivianas, con precios en
-bolivianos. Son **precios referenciales**: algunos se tomaron de un supermercado en línea
-(amarket.com.bo) y los artesanales son estimados; revíselos antes de presentar. Para volver al estado
-inicial, detenga el programa y borre ese archivo.
+La primera vez se crean las tablas (en el esquema `public` de la base) con 12 golosinas
+bolivianas, con precios en bolivianos. Son **precios referenciales**: algunos se tomaron de
+un supermercado en línea (amarket.com.bo) y los artesanales son estimados; revíselos antes
+de presentar. Para volver al estado inicial, detenga el programa y vacíe las tablas:
 
-Demostración con 500 productos (usa una base aparte):
+```
+psql "$DATABASE_URL" -c "TRUNCATE detalle_venta, ventas, productos RESTART IDENTITY"
+```
+
+Demostración con 500 productos (usa un esquema aparte, `demo_500`, en la misma base):
 
 ```
 python cargar_500_productos.py
-python main.py demo_500.db
+python main.py --esquema demo_500
 ```
 
 ## Pruebas
 
+Necesitan una base PostgreSQL **de pruebas**, distinta de la real, indicada en
+`TEST_DATABASE_URL`. Cada prueba crea un esquema propio (`prueba_...`) y lo elimina al
+terminar. Sin esa variable, las pruebas se **omiten** (el resultado dice `skipped`).
+
 ```
+export TEST_DATABASE_URL="postgresql://postgres:clave@localhost:5432/golosinas_test"
 python -m unittest -v
 ```
 
@@ -85,7 +117,7 @@ python -m coverage run -m unittest
 python -m coverage report
 ```
 
-Las pruebas usan bases temporales: nunca modifican `golosinas_bolivia.db`.
+Las pruebas usan esquemas temporales: nunca modifican los datos de `DATABASE_URL`.
 
 ## Arquitectura
 
@@ -96,7 +128,7 @@ web       (Flask: recibe los datos y muestra las páginas)
     ↓
 negocio   (reglas, validaciones, cálculo y stock)
     ↓
-datos     (SQLite)
+datos     (PostgreSQL)
 ```
 
 `modelos.py` y `errores.py` son comunes. `extras/` usa las capas anteriores, pero los
@@ -107,7 +139,7 @@ requisitos RF1 a RF4 no dependen de ella.
 | Archivo | Responsabilidad |
 |---|---|
 | `main.py` | Inicia el servidor y abre el navegador |
-| `cargar_500_productos.py` | Genera la base de demostración de 500 productos |
+| `cargar_500_productos.py` | Genera el esquema de demostración con 500 productos |
 | `tienda/modelos.py` | Clases `Producto`, `ItemSolicitado`, `LineaVenta`, `Venta` |
 | `tienda/errores.py` | Errores de negocio con mensajes para el usuario |
 | `tienda/datos/repositorio.py` | Clase `Repositorio`: tablas, consultas y transacciones |
@@ -185,11 +217,11 @@ guarda completa o no se guarda.
 | Fiabilidad y robustez | Validación de entradas, transacciones, restricciones en la base | Casos inválidos, límites y reversión |
 | Mantenibilidad y modularidad | Capas y una responsabilidad por archivo | Revisión del código |
 | Comprensibilidad y complejidad | Métodos cortos y condiciones simples | Complejidad ciclomática |
-| Testeabilidad | La lógica no depende de la pantalla | Base en memoria en las pruebas |
+| Testeabilidad | La lógica no depende de la pantalla | Un esquema aislado por prueba |
 | Usabilidad | Menú por secciones, mensajes por campo, confirmación de venta | Demostración y prueba con usuarios (pendiente) |
 | Seguridad básica | Solo accesible desde la propia computadora, consultas con parámetros, texto escapado | `test_web.py` |
-| Eficiencia | SQLite local | `test_rendimiento.py` y prueba de páginas en `test_web.py` |
-| Portabilidad | Python y navegador; una sola dependencia (Flask) | Ejecutar las pruebas en cada sistema de destino |
+| Eficiencia | PostgreSQL local | `test_rendimiento.py` y prueba de páginas en `test_web.py` |
+| Portabilidad | Python, navegador y PostgreSQL; dos dependencias (Flask y psycopg) | Ejecutar las pruebas en cada sistema de destino |
 
 **Sobre las normas ISO:** el proyecto toma sus atributos como guía; **no se declara
 conformidad ni certificación** con ninguna norma.
@@ -210,4 +242,4 @@ para publicarse en internet**.
 5. Pedir 6 unidades de `G009` (hay 5): el sistema lo impide.
 6. Registrar la venta y mostrar que el stock bajó.
 7. **Adicionales:** ver el comprobante, reponer stock y revisar el resumen.
-8. Abrir `demo_500.db` y ejecutar las pruebas.
+8. Abrir la demostración (`python main.py --esquema demo_500`) y ejecutar las pruebas.

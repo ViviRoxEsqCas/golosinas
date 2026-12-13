@@ -1,9 +1,7 @@
 """Pruebas de registro de ventas (RF3) y almacenamiento."""
 
-import tempfile
-from pathlib import Path
-
-from tests.apoyo import PruebaConRepositorio
+from tests.apoyo import (DSN_PRUEBAS, PruebaConRepositorio, abrir_repositorio,
+                         esquema_nuevo)
 from tienda.datos.datos_iniciales import PRODUCTOS_EJEMPLO, cargar_si_esta_vacio
 from tienda.datos.repositorio import Repositorio
 from tienda.errores import DatoInvalidoError, StockInsuficienteError
@@ -56,15 +54,13 @@ class TestRegistrarVenta(PruebaConRepositorio):
 class TestAlmacenamiento(PruebaConRepositorio):
 
     def test_los_datos_permanecen_al_reabrir(self):
-        with tempfile.TemporaryDirectory() as carpeta:
-            ruta = Path(carpeta) / "prueba.db"
-            repo = Repositorio(ruta)
-            cargar_si_esta_vacio(repo)
-            ServicioVentas(repo).registrar([ItemSolicitado("G001", 1)])
-            repo.cerrar()
+        esquema = esquema_nuevo()
+        repo = Repositorio(DSN_PRUEBAS, esquema)
+        cargar_si_esta_vacio(repo)
+        ServicioVentas(repo).registrar([ItemSolicitado("G001", 1)])
+        repo.cerrar()  # los datos quedan en la base
 
-            repo = Repositorio(ruta)
-            cargar_si_esta_vacio(repo)  # no debe duplicar los ejemplos
-            self.assertEqual(repo.contar_productos(), len(PRODUCTOS_EJEMPLO))
-            self.assertEqual(repo.obtener_producto("G001").stock, 39)
-            repo.cerrar()
+        repo = abrir_repositorio(self, esquema)  # reabre y limpia al terminar
+        cargar_si_esta_vacio(repo)  # no debe duplicar los ejemplos
+        self.assertEqual(repo.contar_productos(), len(PRODUCTOS_EJEMPLO))
+        self.assertEqual(repo.obtener_producto("G001").stock, 39)

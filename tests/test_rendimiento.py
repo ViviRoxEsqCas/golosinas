@@ -1,15 +1,14 @@
 """RNF1 (500 productos) y RNF2 (menos de 2 segundos por operación).
 
-Usa una base de datos en disco, igual que el programa real.
+Usa PostgreSQL (esquema propio), igual que el programa real.
 Para ver los tiempos medidos: python -m unittest tests.test_rendimiento -v
 """
 
-import tempfile
 import time
 import unittest
-from pathlib import Path
 
 from cargar_500_productos import cargar
+from tests.apoyo import DSN_PRUEBAS, esquema_nuevo, exigir_base
 from tienda.datos.repositorio import Repositorio
 from tienda.modelos import ItemSolicitado
 from tienda.negocio.servicio_productos import ServicioProductos
@@ -22,8 +21,8 @@ class TestRendimiento(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.carpeta = tempfile.TemporaryDirectory()
-        cls.repo = Repositorio(Path(cls.carpeta.name) / "rendimiento.db")
+        exigir_base()
+        cls.repo = Repositorio(DSN_PRUEBAS, esquema_nuevo())
         cargar(cls.repo, 500)
         cls.productos = ServicioProductos(cls.repo)
         cls.ventas = ServicioVentas(cls.repo)
@@ -31,8 +30,8 @@ class TestRendimiento(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        cls.repo.borrar_esquema()
         cls.repo.cerrar()
-        cls.carpeta.cleanup()
 
     def medir(self, nombre, operacion):
         inicio = time.perf_counter()
