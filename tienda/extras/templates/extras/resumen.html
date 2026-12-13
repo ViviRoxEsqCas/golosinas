@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}Resumen{% endblock %}
+{% from "macros.html" import producto with context %}
+{% block antetitulo %}Módulos adicionales{% endblock %}
+{% block encabezado %}Resumen{% endblock %}
+{% block subtitulo %}Cómo va la tienda.{% endblock %}
+{% block contenido %}
+<div class="cifras">
+  <section class="bloque panel"><h2 class="section-title">Productos</h2><p class="cifra">{{ r.productos }}</p></section>
+  <section class="bloque panel"><h2 class="section-title">Ventas</h2><p class="cifra">{{ r.ventas }}</p></section>
+  <section class="bloque panel"><h2 class="section-title">Ingresos</h2><p class="cifra">{{ r.ingresos|dinero }}</p></section>
+</div>
+<div class="columnas">
+  <section class="bloque">
+    <h2 class="section-title">Por reponer (stock de {{ minimo }} o menos)</h2>
+    <div class="desplazable">
+    <table>
+      <thead><tr><th>Producto</th><th class="num">Stock</th></tr></thead>
+      <tbody>
+      {% for p in r.por_reponer %}
+        <tr><td><a href="{{ url_for('extras.editar', codigo=p.codigo) }}" style="text-decoration:none">{{ producto(p.codigo, p.nombre) }}</a></td><td class="num">{{ p.stock }}</td></tr>
+      {% else %}
+        <tr><td colspan="2" class="nota">Nada por reponer.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+  <section class="bloque">
+    <h2 class="section-title">Más vendidos</h2>
+    <table>
+      <thead><tr><th>Producto</th><th class="num">Unidades</th></tr></thead>
+      <tbody>
+      {% for codigo, nombre, unidades in r.mas_vendidos %}
+        <tr><td>{{ producto(codigo, nombre) }}</td><td class="num">{{ unidades }}</td></tr>
+      {% else %}
+        <tr><td colspan="2" class="nota">Todavía no hay ventas.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

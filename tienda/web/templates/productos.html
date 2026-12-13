@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "iconos.html" import icono %}
+{% from "macros.html" import campo, espacio, tarjeta, buscador with context %}
+{% block titulo %}Catálogo{% endblock %}
+{% block antetitulo %}Colección &amp; vitrina de confitería{% endblock %}
+{% block encabezado %}Dulces de <em>Bolivia</em>{% endblock %}
+{% block subtitulo %}Registra golosinas y encuentra las del catálogo. Precios en bolivianos.{% endblock %}
+{% block acciones %}
+  {{ buscador(q) }}
+  <button type="button" class="btn btn-primary" data-modal-open="modalRegistro">{{ icono("mas", 16) }} Registrar golosina</button>
+{% endblock %}
+{% block contenido %}
+{% if error_busqueda %}<p class="aviso error" role="alert">{{ error_busqueda }}</p>{% endif %}
+{% if not q %}
+<div class="editorial-banner-card">
+  <div>
+    <span class="banner-tag">Vitrina de temporada</span>
+    <h2 class="banner-heading">Sabores de la casa</h2>
+    <p class="banner-description">Chocolates de Sucre, confites y dulces artesanales, presentados con amplitud para que cada color destaque.</p>
+    <div class="banner-actions">
+      <button type="button" class="btn btn-secondary" data-modal-open="modalRegistro">Añadir pieza</button>
+      {% if config.CON_EXTRAS %}<a class="btn btn-ghost" href="{{ url_for('extras.especiales') }}">Ver vitrina especial</a>{% endif %}
+    </div>
+  </div>
+  <div class="banner-photo-wrapper">
+    {{ espacio("", "portada", "wide", "Fotografía principal de colección", "images/portada.jpg") }}
+    <img src="{{ url_for('static', filename='images/stickers/sparkle-star.svg') }}" alt="" class="sticker-item sticker-top-left">
+  </div>
+</div>
+{% endif %}
+<div class="section-header-row">
+  <div>
+    <h2 class="section-title">Catálogo de golosinas</h2>
+    <p class="section-caption">{{ "Productos encontrados: %d" % productos|length if productos else "No se encontraron productos." }}</p>
+  </div>
+</div>
+<div class="products-grid">
+  {% for p in productos %}
+    {% call tarjeta(p, loop.index0) %}
+      {% if config.CON_EXTRAS %}<a class="btn btn-subtle" href="{{ url_for('extras.editar', codigo=p.codigo) }}">Editar</a>{% endif %}
+    {% endcall %}
+  {% endfor %}
+</div>
+{% endblock %}
+{% block modales %}
+<dialog class="modal-window" id="modalRegistro" aria-labelledby="tituloRegistro" {% if abrir_registro %}data-abrir{% endif %}>
+  <div class="modal-window-bar">
+    <span class="modal-window-tag">REGISTRO · VITRINA</span>
+    <button type="button" class="modal-close-btn" data-modal-close aria-label="Cerrar ventana">{{ icono("cerrar", 16) }}</button>
+  </div>
+  <div class="modal-scroll-body">
+    <div class="modal-media-stage">
+      <div class="modal-side-frame" aria-hidden="true"></div>
+      <div class="modal-center-photo-wrap">
+        <div class="photo-placeholder photo-placeholder-modal" data-fotos="{% for n in ['01', '02', '03'] %}{{ ruta_imagen('modal', 'modal-ambient-' + n) or '' }}|{% endfor %}">
+          <img alt="" class="photo-img">
+          <div class="placeholder-guide">
+            <span class="placeholder-frame-mark"></span>
+            <span class="placeholder-label">Fotografía ambiental aleatoria</span>
+            <span class="placeholder-dimensions">images/modal/modal-ambient-01.jpg</span>
+          </div>
+        </div>
+        <img src="{{ url_for('static', filename='images/stickers/sparkle-star.svg') }}" alt="" class="sticker-item sticker-top-right">
+      </div>
+      <div class="modal-side-frame" aria-hidden="true"></div>
+    </div>
+    <div class="modal-header-copy">
+      <h2 class="modal-title" id="tituloRegistro">Registrar nueva golosina</h2>
+      <p class="modal-subtitle">Completa los datos para incorporarla al catálogo.</p>
+    </div>
+    {% if error_registro %}<p class="aviso error" role="alert">{{ error_registro }}</p>{% endif %}
+    <form class="modal-form" method="post" action="{{ url_for('productos.registrar') }}" novalidate>
+      <div class="form-grid-two">
+        {{ campo("codigo", "Código", valores, errores, ayuda="G013") }}
+        {{ campo("nombre", "Nombre de la golosina", valores, errores, ayuda="Alfajor de maicena") }}
+      </div>
+      <div class="form-grid-two">
+        {{ campo("precio", "Precio (Bs)", valores, errores, modo="decimal", ayuda="3.50") }}
+        {{ campo("stock", "Stock inicial", valores, errores, modo="numeric", ayuda="50") }}
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-modal-close>Cancelar</button>
+        <button class="btn btn-primary">Guardar producto</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Venta {{ venta.numero }}{% endblock %}
+{% from "macros.html" import producto with context %}
+{% block antetitulo %}Módulos adicionales{% endblock %}
+{% block encabezado %}Venta N.º {{ venta.numero }}{% endblock %}
+{% block subtitulo %}{{ venta.fecha }}{% endblock %}
+{% block contenido %}
+<p><a href="{{ url_for('extras.historial') }}">← Volver al historial</a></p>
+<section class="bloque panel">
+  <div class="tabla-ancha">
+  <table>
+    <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th></tr></thead>
+    <tbody>
+    {% for x in venta.lineas %}
+      <tr><td>{{ producto(x.codigo, x.nombre) }}</td><td class="num">{{ x.cantidad }}</td><td class="num">{{ x.precio_centimos|dinero }}</td><td class="num">{{ x.subtotal_centimos|dinero }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="total"><small>TOTAL:</small> {{ venta.total_centimos|dinero }}</p>
+</section>
+{% endblock %}

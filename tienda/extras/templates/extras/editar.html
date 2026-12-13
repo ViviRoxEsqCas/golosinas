@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "macros.html" import campo, espacio with context %}
+{% block titulo %}Administrar {{ producto.codigo }}{% endblock %}
+{% block antetitulo %}Módulos adicionales{% endblock %}
+{% block encabezado %}{{ producto.nombre }}{% endblock %}
+{% block subtitulo %}Código {{ producto.codigo }} · stock actual: {{ producto.stock }}{% endblock %}
+{% block contenido %}
+<p><a href="{{ url_for('extras.inventario') }}">← Volver al inventario</a></p>
+<div class="columnas fichas">
+  <div>
+    {{ espacio("productos", producto.codigo, "portrait", "Fotografía de producto", producto.codigo + ".jpg · 4 : 5") }}
+  </div>
+  <section class="panel">
+    <h2 class="section-title">Editar</h2>
+    <form method="post" action="{{ url_for('extras.guardar', codigo=producto.codigo) }}" novalidate>
+      {{ campo("nombre", "Nombre", valores, errores) }}
+      {{ campo("precio", "Precio ($)", valores, errores, modo="decimal") }}
+      <button class="btn btn-primary">Guardar cambios</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2 class="section-title">Reponer stock</h2>
+    <form method="post" action="{{ url_for('extras.reponer', codigo=producto.codigo) }}" novalidate>
+      {{ campo("cantidad", "Unidades que ingresan", valores, errores, modo="numeric") }}
+      <button class="btn btn-primary">Reponer</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2 class="section-title">Eliminar</h2>
+    <p class="nota">Solo es posible si el producto nunca se ha vendido.</p>
+    <form method="post" action="{{ url_for('extras.eliminar', codigo=producto.codigo) }}"
+          data-confirmar="¿Eliminar el producto {{ producto.codigo }}? No se puede deshacer.">
+      <button class="btn btn-secondary">Eliminar producto</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

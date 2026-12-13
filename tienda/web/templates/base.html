@@ -1,0 +1,97 @@
+{% from "iconos.html" import icono %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Golosinas{% endblock %} · Venta de Golosinas</title>
+  {% for hoja in ['styles', 'components', 'sistema', 'responsive'] %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/' + hoja + '.css') }}">
+  {% endfor %}
+</head>
+<body>
+{% macro item(destino, texto, dibujo, activo, punto=false) %}
+<li>
+  <a href="{{ destino }}" class="nav-item{% if activo %} is-active{% endif %}" title="{{ texto }}" {% if activo %}aria-current="page"{% endif %}>
+    <span class="nav-indicator" aria-hidden="true"></span>
+    <span class="nav-icon">{{ icono(dibujo) }}</span>
+    <span class="nav-label">{{ texto }}</span>
+    {% if punto %}<span class="nav-badge-dot" aria-hidden="true"></span>{% endif %}
+  </a>
+</li>
+{% endmacro %}
+<div class="app-shell">
+  <button type="button" class="mobile-nav-toggle" id="mobileSidebarToggle" aria-label="Abrir menú lateral" aria-expanded="false">{{ icono("menu", 20) }}</button>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+  <aside class="sidebar" id="appSidebar" aria-label="Navegación principal">
+    <div class="sidebar-top">
+      <div class="window-dots" aria-hidden="true"><span class="dot dot-rose"></span><span class="dot dot-cream"></span><span class="dot dot-sage"></span></div>
+      <button type="button" class="sidebar-collapse-btn" id="sidebarCollapseBtn" aria-label="Contraer o expandir barra lateral" title="Alternar barra lateral">{{ icono("plegar", 16) }}</button>
+    </div>
+    <div class="sidebar-brand">
+      <span class="brand-mark">{{ icono("destello") }}</span>
+      <div class="brand-text"><span class="brand-title">Sucre &amp; Fleur</span><span class="brand-subtitle">Confitería</span></div>
+    </div>
+    <div class="sidebar-divider" aria-hidden="true"></div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Requisitos del proyecto</span>
+      <ul class="nav-list">
+        {{ item(url_for('productos.listar'), 'Catálogo', 'catalogo', request.blueprint == 'productos' and not request.args.get('nuevo')) }}
+        {{ item(url_for('venta.ver'), 'Nueva venta', 'carrito', request.blueprint == 'venta') }}
+        {{ item(url_for('productos.listar', nuevo=1), 'Nuevo producto', 'nuevo', request.args.get('nuevo')) }}
+      </ul>
+      {% if config.CON_EXTRAS %}
+      <div class="sidebar-divider" aria-hidden="true"></div>
+      <span class="nav-section-label">Módulos adicionales</span>
+      <ul class="nav-list">
+        {{ item(url_for('extras.inventario'), 'Inventario', 'caja', request.endpoint in ('extras.inventario', 'extras.editar')) }}
+        {{ item(url_for('extras.historial'), 'Historial', 'recibo', request.endpoint in ('extras.historial', 'extras.comprobante')) }}
+        {{ item(url_for('extras.resumen'), 'Resumen', 'grafico', request.endpoint == 'extras.resumen') }}
+        {{ item(url_for('extras.especiales'), 'Especiales', 'corazon', request.endpoint == 'extras.especiales', true) }}
+        {{ item(url_for('extras.preferencias'), 'Preferencias', 'ajustes', request.endpoint == 'extras.preferencias') }}
+      </ul>
+      {% endif %}
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile-pill">
+        <div class="user-avatar-slot" aria-hidden="true">SF</div>
+        <div class="user-meta"><span class="user-name">Vitrina principal</span><span class="user-role">Caja 1</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="page-header">
+      <div class="header-copy">
+        <p class="eyebrow">{% block antetitulo %}{% endblock %}</p>
+        <h1 class="page-title">{% block encabezado %}{{ self.titulo() }}{% endblock %}</h1>
+        <p class="page-subtitle">{% block subtitulo %}{% endblock %}</p>
+      </div>
+      <div class="header-actions">{% block acciones %}{% endblock %}</div>
+    </header>
+    {% for tipo, texto in get_flashed_messages(with_categories=true) %}
+      {% if tipo == 'toast' %}<div class="visual-toast" role="status">{{ texto }}</div>
+      {% else %}<p class="aviso {{ tipo }}" role="status">{{ texto }}</p>{% endif %}
+    {% endfor %}
+    {% if error %}<p class="aviso error" role="alert">{{ error }}</p>{% endif %}
+    <section class="content-view">{% block contenido %}{% endblock %}</section>
+  </main>
+</div>
+{% block modales %}{% endblock %}
+<dialog class="modal-window modal-chica" id="modalConfirmar" aria-labelledby="modalTitulo">
+  <div class="modal-window-bar"><span class="modal-window-tag">CONFIRMACIÓN</span></div>
+  <div class="modal-scroll-body">
+    <h2 class="modal-title" id="modalTitulo">¿Continuar?</h2>
+    <p class="modal-subtitle" id="modalMensaje"></p>
+    <div class="acciones">
+      <button type="button" class="btn btn-secondary" data-modal-close>Cancelar</button>
+      <button type="button" class="btn btn-primary" id="modalAceptar">Confirmar</button>
+    </div>
+  </div>
+</dialog>
+{% for guion in ['sidebar', 'modal', 'preferencias'] %}
+<script src="{{ url_for('static', filename='js/' + guion + '.js') }}"></script>
+{% endfor %}
+</body>
+</html>

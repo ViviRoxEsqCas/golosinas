@@ -1,0 +1,2 @@
+# Única dependencia externa: el servidor web.
+Flask>=3.0,<4

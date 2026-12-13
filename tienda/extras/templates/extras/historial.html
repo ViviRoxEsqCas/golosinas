@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Historial de ventas{% endblock %}
+{% block antetitulo %}Módulos adicionales{% endblock %}
+{% block encabezado %}Historial de ventas{% endblock %}
+{% block subtitulo %}Cada venta registrada, con su comprobante.{% endblock %}
+{% block contenido %}
+<section class="bloque">
+  <div class="tabla-ancha">
+  <table>
+    <thead><tr><th>N.º</th><th>Fecha</th><th class="num">Unidades</th><th class="num">Total</th><th></th></tr></thead>
+    <tbody>
+    {% for numero, fecha, total, unidades in ventas %}
+      <tr><td>{{ numero }}</td><td>{{ fecha }}</td><td class="num">{{ unidades }}</td><td class="num">{{ total|dinero }}</td>
+          <td class="num"><a href="{{ url_for('extras.comprobante', numero=numero) }}">Ver comprobante</a></td></tr>
+    {% else %}
+      <tr><td colspan="5" class="nota">Todavía no hay ventas.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

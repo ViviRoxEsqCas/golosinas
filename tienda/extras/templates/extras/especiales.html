@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "macros.html" import espacio with context %}
+{% block titulo %}Especiales{% endblock %}
+{% block antetitulo %}Módulos adicionales{% endblock %}
+{% block encabezado %}Colecciones de <em>temporada</em>{% endblock %}
+{% block subtitulo %}Vitrina con fotografías cuadradas de los dulces bolivianos destacados.{% endblock %}
+{% block contenido %}
+<div class="editorial-gallery-grid">
+  {% for titulo, texto, adorno, lugar in [
+      ('Confites potosinos', 'De maní, nuez, almendra y uva pasa.', 'ribbon-bow', 'top-right'),
+      ('Chocolates de Sucre', 'Tabletas y grageas de chocolaterías bolivianas.', 'sparkle-star', 'top-left'),
+      ('Dulces de Todos Santos', 'Repostería artesanal de la festividad.', 'twin-stars', 'bottom-right')] %}
+  <div class="gallery-card">
+    {{ espacio("especiales", "especial-0%d" % loop.index, "square", "Fotografía cuadrada 0%d" % loop.index, "especial-0%d.jpg · 1 : 1" % loop.index) }}
+    <img src="{{ url_for('static', filename='images/stickers/' + adorno + '.svg') }}" alt="" class="sticker-item sticker-{{ lugar }}">
+    <div class="gallery-card-caption"><h3>{{ titulo }}</h3><p>{{ texto }}</p></div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

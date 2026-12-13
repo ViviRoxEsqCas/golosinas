@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "iconos.html" import icono %}
+{% from "macros.html" import campo, producto, tarjeta, buscador with context %}
+{% set lineas = venta.lineas if venta else [] %}
+{% set unidades = lineas|sum(attribute='cantidad') %}
+{% set total = venta.total_centimos if venta else 0 %}
+{% block titulo %}Nueva venta{% endblock %}
+{% block antetitulo %}Requisitos del proyecto{% endblock %}
+{% block encabezado %}Nueva <em>venta</em>{% endblock %}
+{% block subtitulo %}Elige las golosinas y abre el carrito para revisar el total y registrar la compra.{% endblock %}
+{% block acciones %}
+  {{ buscador(q) }}
+  <button type="button" class="btn btn-secondary boton-carrito" data-modal-open="modalCarrito">
+    {{ icono("carrito") }} Carrito <span class="contador">{{ unidades }}</span>
+  </button>
+{% endblock %}
+{% block contenido %}
+{% if error_busqueda %}<p class="aviso error" role="alert">{{ error_busqueda }}</p>{% endif %}
+<div class="panel seccion">
+  <span class="banner-tag">Módulo 2 · Validación de stock</span>
+  <form method="post" action="{{ url_for('venta.agregar') }}" class="en-linea" novalidate>
+    {{ campo("codigo", "Código", valores, errores, ayuda="G001") }}
+    {{ campo("cantidad", "Cantidad", valores, errores, modo="numeric") }}
+    <button class="btn btn-primary">Agregar al carrito</button>
+  </form>
+</div>
+<div class="products-grid">
+  {% for p in productos %}
+    {% call tarjeta(p, loop.index0) %}
+      {% if p.stock > 0 %}
+      <form method="post" action="{{ url_for('venta.agregar') }}">
+        <input type="hidden" name="codigo" value="{{ p.codigo }}"><input type="hidden" name="cantidad" value="1">
+        <input type="hidden" name="desde_tarjeta" value="1">
+        <button class="btn btn-subtle" aria-label="Agregar uno de {{ p.nombre }}">{{ icono("carrito", 15) }} Agregar</button>
+      </form>
+      {% else %}<button class="btn btn-subtle" disabled>Agotado</button>{% endif %}
+    {% endcall %}
+  {% else %}
+    <p class="nota">No se encontraron productos.</p>
+  {% endfor %}
+</div>
+<button type="button" class="btn btn-primary boton-carrito-flotante" data-modal-open="modalCarrito" aria-label="Abrir carrito">
+  {{ icono("carrito", 20) }} <span class="contador">{{ unidades }}</span> {{ total|dinero }}
+</button>
+{% endblock %}
+{% block modales %}
+<dialog class="modal-window modal-ancha" id="modalCarrito" aria-labelledby="tituloCarrito" {% if abrir_carrito %}data-abrir{% endif %}>
+  <div class="modal-window-bar">
+    <span class="modal-window-tag icono-texto">{{ icono("carrito", 16) }} CARRITO DE COMPRA</span>
+    <button type="button" class="modal-close-btn" data-modal-close aria-label="Cerrar ventana">{{ icono("cerrar", 16) }}</button>
+  </div>
+  <div class="modal-scroll-body">
+    <span class="banner-tag">Módulo 1 · Cálculo de venta</span>
+    <h2 class="modal-title" id="tituloCarrito">Tu compra</h2>
+    {% if error_carrito %}<p class="aviso error" role="alert">{{ error_carrito }}</p>{% endif %}
+    <div class="tabla-ancha">
+      <table>
+        <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th><th></th></tr></thead>
+        <tbody>
+        {% for x in lineas %}
+          <tr>
+            <td>{{ producto(x.codigo, x.nombre) }}</td><td class="num">{{ x.cantidad }}</td><td class="num">{{ x.precio_centimos|dinero }}</td><td class="num">{{ x.subtotal_centimos|dinero }}</td>
+            <td class="num">
+              <form method="post" action="{{ url_for('venta.quitar') }}">
+                <input type="hidden" name="codigo" value="{{ x.codigo }}"><button class="btn btn-ghost">Quitar</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="nota">El carrito está vacío.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="total"><small>TOTAL:</small> {{ total|dinero }}</p>
+    <div class="acciones">
+      <form method="post" action="{{ url_for('venta.vaciar') }}"><button class="btn btn-secondary">Vaciar carrito</button></form>
+      <form method="post" action="{{ url_for('venta.registrar') }}"
+            {% if venta %}data-confirmar="¿Registrar la venta por {{ total|dinero }}?"{% endif %}>
+        <input type="hidden" name="total" value="{{ total }}">
+        <button class="btn btn-primary">Registrar venta</button>
+      </form>
+    </div>
+  </div>
+</dialog>
+{% endblock %}

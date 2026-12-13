@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "macros.html" import miniatura, buscador with context %}
+{% block titulo %}Inventario{% endblock %}
+{% block antetitulo %}Módulos adicionales{% endblock %}
+{% block encabezado %}Vitrina &amp; <em>existencias</em>{% endblock %}
+{% block subtitulo %}Listado para revisar, editar, reponer o eliminar productos.{% endblock %}
+{% block acciones %}{{ buscador(q) }}{% endblock %}
+{% block contenido %}
+{% if error_busqueda %}<p class="aviso error" role="alert">{{ error_busqueda }}</p>{% endif %}
+<div class="clean-list-card">
+  {% for p in productos %}
+  <div class="clean-list-row">
+    {{ miniatura(p.codigo) }}
+    <div class="row-main"><span class="row-title">{{ p.nombre }}</span><span class="row-sub">Código {{ p.codigo }} · Stock {{ p.stock }}</span></div>
+    <div class="row-price">{{ p.precio_centimos|dinero }}</div>
+    <a class="btn btn-subtle" href="{{ url_for('extras.editar', codigo=p.codigo) }}">Administrar</a>
+  </div>
+  {% else %}<p class="nota">No se encontraron productos.</p>{% endfor %}
+</div>
+{% endblock %}

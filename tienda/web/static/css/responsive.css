@@ -1,0 +1,126 @@
+/* ==========================================================================
+   ADAPTACIÓN RESPONSIVA — ESCRITORIO, PORTÁTILES, TABLETS Y MÓVILES
+   ========================================================================== */
+
+/* Portátiles medianos */
+@media (max-width: 1120px) {
+  .products-grid,
+  .editorial-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .editorial-banner-card {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .swatch-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Tablets y móviles */
+@media (max-width: 860px) {
+  .app-shell {
+    padding: 72px 16px 24px;
+  }
+
+  .mobile-nav-toggle {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    bottom: 14px;
+    height: auto;
+    width: 260px;
+    transform: translateX(calc(-100% - 28px));
+  }
+
+  .sidebar.is-mobile-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-collapse-btn {
+    display: none;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .search-field {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .section-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Dispositivos móviles compactos */
+@media (max-width: 600px) {
+  .products-grid,
+  .editorial-gallery-grid,
+  .swatch-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .editorial-banner-card {
+    padding: 22px 20px;
+  }
+
+  .modal-overlay {
+    padding: 12px;
+  }
+
+  .modal-scroll-body {
+    padding: 18px 18px 22px;
+  }
+
+  .modal-media-stage {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-side-frame {
+    display: none;
+  }
+
+  .form-grid-two {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .modal-actions .btn {
+    width: 100%;
+  }
+
+  .clean-list-row {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+}
+
+/* Ajustes propios del sistema */
+@media (max-width: 860px) {
+  .fichas > * { flex-basis: 100%; }
+  .boton-carrito-flotante { right: 14px; bottom: 14px; }
+}
+@media (max-width: 600px) {
+  .en-linea button { margin-top: 0; }
+  .modal-window th, .modal-window td { padding: 6px 3px; }
+  .modal-window .foto-mini { display: none; }
+}

@@ -1,0 +1,77 @@
+/* Lo que el sistema necesita además de la maqueta: formularios, tablas, carrito. */
+
+/* Jerarquía más ligera */
+.page-title, .section-title, .banner-heading, .product-title, .modal-title, .brand-title { font-weight: 500; font-variant-numeric: lining-nums; }
+.nav-item.is-active, .user-name, .product-price, .pill-btn.is-active { font-weight: 500; }
+.nav-item { text-align: left; }
+.nav-section-label { text-transform: uppercase; }
+.sidebar-nav ul + .sidebar-divider { flex-shrink: 0; }
+
+/* Formularios */
+.form-label { display: flex; flex-direction: column; gap: 6px; }
+input.mal { border-color: #B4555E; background: #FFF7F6; }
+.detalle { color: #974049; font-size: 0.8rem; }
+.form-group .input-base { font-weight: 400; }
+.en-linea { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.en-linea .form-group { flex: 1 1 130px; }
+.en-linea button { margin-top: 25px; }
+.buscador { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.buscador .search-field { width: 260px; }
+
+/* Superficies y listados */
+.columnas { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.panel { padding: 26px; border-radius: var(--radius-lg); background: linear-gradient(135deg, rgba(255, 254, 250, 0.8), rgba(250, 247, 239, 0.55)); box-shadow: var(--shadow-card); }
+.fichas > * { flex: 1 1 230px; max-width: 320px; }
+.seccion { margin-bottom: 42px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { padding: 8px 10px; text-align: left; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+td { padding: 9px 10px; border-bottom: 1px solid rgba(150, 140, 115, 0.16); }
+td form { margin: 0; }
+.num { text-align: right; white-space: nowrap; }
+.tabla-ancha { overflow-x: auto; }
+.nota { color: var(--text-muted); font-size: 0.88rem; }
+.aviso { padding: 12px 18px; border-radius: var(--radius-md); }
+.aviso.exito { background: var(--accent-sage); color: #42543A; }
+.aviso.error { background: var(--accent-blush); color: #86383F; }
+.visual-toast { animation: desvanecer 0.4s ease 4s forwards; max-width: calc(100vw - 48px); right: auto; left: 50%; transform: translateX(-50%); }
+@keyframes desvanecer { to { opacity: 0; visibility: hidden; } }
+
+/* Tarjetas de producto */
+.products-grid { gap: 14px; }
+.product-card { scroll-margin-top: 30vh; }
+.product-card .btn-subtle[disabled] { opacity: 0.55; cursor: default; }
+.product-card form { margin: 0; }
+.product-desc { margin-bottom: 0; }
+
+/* Miniaturas */
+.producto { display: flex; align-items: center; gap: 12px; }
+.producto .nombre { display: block; font-weight: 500; }
+.producto .codigo { display: block; font-size: 0.76rem; color: var(--text-muted); }
+.foto-mini { flex-shrink: 0; }
+
+/* Carrito */
+.boton-carrito { position: relative; }
+.contador { min-width: 21px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--accent-blush); color: var(--text-primary); font-size: 0.74rem; line-height: 21px; text-align: center; }
+.boton-carrito-flotante { position: fixed; right: 26px; bottom: 26px; z-index: 30; padding: 13px 20px; border-radius: var(--radius-pill); box-shadow: var(--shadow-modal); }
+.total { margin: 20px 0; text-align: right; font-family: var(--font-display); font-size: 2.1rem; font-weight: 500; font-variant-numeric: lining-nums; }
+.total small { margin-right: 12px; font-family: var(--font-body); font-size: 0.72rem; letter-spacing: 0.14em; color: var(--text-muted); }
+.acciones { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+
+/* Ventanas modales sobre <dialog>: mismo aspecto que la maqueta */
+dialog.modal-window { padding: 0; color: var(--text-primary); width: min(620px, calc(100vw - 24px)); }
+dialog.modal-window:not([open]) { display: none; }
+dialog.modal-ancha { width: min(720px, calc(100vw - 24px)); max-width: 720px; }
+dialog.modal-chica { width: min(430px, calc(100vw - 24px)); text-align: center; }
+dialog.modal-chica .acciones { justify-content: center; margin-top: 22px; }
+dialog::backdrop { background: rgba(58, 56, 55, 0.24); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.modal-window-bar .icono-texto { display: inline-flex; align-items: center; gap: 8px; }
+body:has(dialog[open]) { overflow: hidden; }
+
+/* Cifras del resumen */
+.cifras { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 36px; }
+.cifras > * { flex: 1 1 180px; }
+.cifra { margin: 4px 0 0; font-family: var(--font-display); font-size: 2.5rem; font-weight: 500; font-variant-numeric: lining-nums; }
+.bloque { flex: 1 1 420px; min-width: 0; }
+
+.search-icon { display: flex; }
+@media (max-width: 860px) { .visual-toast { bottom: 84px; width: max-content; } }

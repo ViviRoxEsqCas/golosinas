@@ -1,0 +1,296 @@
+/* Estilos base de la maqueta de referencia, con las fuentes incluidas. */
+@font-face { font-family: "Urbanist"; font-weight: 300; font-display: swap; src: url("../fonts/urbanist-latin-300-normal.woff2") format("woff2"); }
+@font-face { font-family: "Urbanist"; font-weight: 400; font-display: swap; src: url("../fonts/urbanist-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Urbanist"; font-weight: 500; font-display: swap; src: url("../fonts/urbanist-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Urbanist"; font-weight: 600; font-display: swap; src: url("../fonts/urbanist-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 400; font-display: swap; src: url("../fonts/cormorant-garamond-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 500; font-display: swap; src: url("../fonts/cormorant-garamond-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 600; font-display: swap; src: url("../fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-weight: 400; font-display: swap; src: url("../fonts/fraunces-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-weight: 500; font-display: swap; src: url("../fonts/fraunces-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Mali"; font-weight: 400; font-display: swap; src: url("../fonts/mali-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Mali"; font-weight: 500; font-display: swap; src: url("../fonts/mali-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Caveat"; font-weight: 400; font-display: swap; src: url("../fonts/caveat-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Caveat"; font-weight: 500; font-display: swap; src: url("../fonts/caveat-latin-500-normal.woff2") format("woff2"); }
+
+/* ==========================================================================
+   SISTEMA DE VENTA DE GOLOSINAS — ESTILOS BASE & PALETA WASHI
+   Estética: confitería japonesa cálida, serena y editorial
+   ========================================================================== */
+
+:root {
+  /* Fondos y superficies neutras */
+  --bg-canvas: #F5F2E9;
+  --bg-surface: #FFFEFA;
+  --bg-surface-soft: #FAF7EF;
+  --bg-placeholder: #EEECE1;
+
+  /* Glassmorphism sutil para sidebar (Ref. Imágenes 3 y 4) */
+  --bg-sidebar-glass: rgba(255, 254, 250, 0.72);
+  --border-sidebar-glass: rgba(222, 216, 202, 0.48);
+
+  /* Textos (sin negro puro) */
+  --text-primary: #555A52;
+  --text-secondary: #666B62;
+  --text-muted: #6B7067;
+
+  /* Bordes delicados */
+  --border-light: #E8E3D8;
+  --border-subtle: #D9D3C5;
+  --border-focus: #B9A58D;
+
+  /* Acentos pastel discretos */
+  --accent-blush: #F2E3E0;
+  --accent-blush-strong: #B97873;
+  --accent-cream: #F1E8D7;
+  --accent-sage: #E3E9D9;
+
+  /* Sombras muy suaves y difuminadas */
+  --shadow-card: 0 8px 26px rgba(56, 61, 53, 0.045);
+  --shadow-card-hover: 0 14px 34px rgba(56, 61, 53, 0.075);
+  --shadow-glass: 0 12px 36px rgba(56, 61, 53, 0.07);
+  --shadow-modal: 0 24px 60px rgba(56, 61, 53, 0.09);
+
+  /* Tipografía */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-subtitle: 'Mali', 'Trebuchet MS', sans-serif;
+  --font-small-title: 'Fraunces', Georgia, serif;
+  --font-script: 'Caveat', cursive;
+
+  /* Radios y espaciado */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 999px;
+
+  --sidebar-width: 248px;
+  --sidebar-collapsed-width: 78px;
+  --transition-smooth: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(rgba(141, 132, 112, 0.07) 0.65px, transparent 0.65px);
+  background-size: 7px 7px;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   ESTRUCTURA PRINCIPAL (APP SHELL)
+   ========================================================================== */
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  padding: 20px;
+  gap: 28px;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 16px 48px;
+}
+
+/* ==========================================================================
+   ENCABEZADO EDITORIAL (Ref. Imagen 1)
+   ========================================================================== */
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 36px;
+  padding-bottom: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.page-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 3.6vw, 3.1rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.page-title em {
+  font-family: var(--font-script);
+  font-style: normal;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.page-subtitle {
+  margin: 10px 0 0;
+  max-width: 540px;
+  font-family: var(--font-subtitle);
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   SECCIONES Y BLOQUE EDITORIAL
+   ========================================================================== */
+
+.content-view {
+  animation: fadeView 0.3s ease;
+}
+
+@keyframes fadeView {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.editorial-banner-card {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 36px;
+  background: linear-gradient(135deg, rgba(255, 254, 250, 0.72), rgba(250, 247, 239, 0.5));
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
+  backdrop-filter: blur(16px) saturate(125%);
+  border: 0;
+  border-radius: var(--radius-md);
+  padding: 32px 36px;
+  box-shadow: 0 12px 30px rgba(56, 61, 53, 0.035), inset 0 1px rgba(255, 255, 255, 0.58);
+  margin-bottom: 42px;
+}
+
+.banner-tag {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-blush);
+  color: var(--text-primary);
+  font-family: var(--font-small-title);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.banner-heading {
+  margin: 0 0 12px;
+  font-family: var(--font-small-title);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.banner-description {
+  margin: 0 0 22px;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  max-width: 46ch;
+}
+
+.banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.banner-photo-wrapper {
+  position: relative;
+}
+
+.section-header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-small-title);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.section-caption {
+  margin: 4px 0 0;
+  font-family: var(--font-subtitle);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   CUADRÍCULA DE PRODUCTOS (Espaciado amplio y limpio)
+   ========================================================================== */
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.editorial-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}

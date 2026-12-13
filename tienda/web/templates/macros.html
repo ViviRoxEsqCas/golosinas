@@ -1,0 +1,75 @@
+{% from "iconos.html" import icono %}
+
+{# Campo de texto con su mensaje de error. Son de tipo texto a propósito:
+   toda la validación la hace el servidor y el mensaje siempre es el mismo. #}
+{% macro campo(nombre, etiqueta, valores, errores, modo="text", ayuda="") %}
+<div class="form-group">
+  <label class="form-label">{{ etiqueta }}
+    <input type="text" name="{{ nombre }}" value="{{ valores.get(nombre, '') }}"
+           class="input-base{% if errores.get(nombre) %} mal{% endif %}"
+           inputmode="{{ modo }}" autocomplete="off" placeholder="{{ ayuda }}"
+           {% if errores.get(nombre) %}aria-invalid="true"{% endif %}>
+  </label>
+  {% if errores.get(nombre) %}<small class="detalle">{{ errores[nombre] }}</small>{% endif %}
+</div>
+{% endmacro %}
+
+{# Espacio reservado para una fotografía. `forma`: portrait, square, wide o modal. #}
+{% macro espacio(carpeta, nombre, forma, etiqueta, detalle="") %}
+{% set ruta = ruta_imagen(carpeta, nombre) %}
+<div class="photo-placeholder photo-placeholder-{{ forma }}{% if ruta %} has-image{% endif %}">
+  {% if ruta %}<img src="{{ ruta }}" alt="{{ etiqueta }}" class="photo-img" loading="lazy">{% endif %}
+  <div class="placeholder-guide">
+    <span class="placeholder-frame-mark"></span>
+    <span class="placeholder-label">{{ etiqueta }}</span>
+    <span class="placeholder-dimensions">{{ detalle }}</span>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro miniatura(codigo) %}
+{% set ruta = ruta_imagen("productos", codigo) %}
+<span class="photo-placeholder photo-placeholder-thumb foto-mini{% if ruta %} has-image{% endif %}">
+  {% if ruta %}<img src="{{ ruta }}" alt="" class="photo-img" loading="lazy">{% else %}<span class="thumb-dot"></span>{% endif %}
+</span>
+{% endmacro %}
+
+{% macro producto(codigo, nombre) %}
+<div class="producto">
+  {{ miniatura(codigo) }}
+  <span><span class="nombre">{{ nombre }}</span><span class="codigo">{{ codigo }}</span></span>
+</div>
+{% endmacro %}
+
+{# Tarjeta del catálogo, como en la maqueta. `accion` es el pie de la tarjeta. #}
+{% macro tarjeta(p, indice) %}
+<article class="product-card" id="p-{{ p.codigo }}">
+  <div class="product-media-box">
+    {{ espacio("productos", p.codigo, "portrait", "Fotografía de producto", p.codigo + ".jpg · 4 : 5") }}
+    {% set adorno = {0: ('ribbon-bow', 'top-right'), 2: ('twin-stars', 'bottom-left'), 5: ('sparkle-star', 'top-left')}.get(indice % 6) %}
+    {% if adorno %}<img src="{{ url_for('static', filename='images/stickers/' + adorno[0] + '.svg') }}" alt="" class="sticker-item sticker-{{ adorno[1] }}">{% endif %}
+  </div>
+  <div class="product-body">
+    <div class="product-meta-top">
+      <span class="product-category">{{ p.codigo }}</span>
+      <span class="product-code">Stock: {{ p.stock }}</span>
+    </div>
+    <h3 class="product-title">{{ p.nombre }}</h3>
+    <div class="product-footer">
+      <span class="product-price">{{ p.precio_centimos|dinero }}</span>
+      {{ caller() }}
+    </div>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro buscador(q) %}
+<form method="get" class="buscador" role="search">
+  <div class="search-field">
+    <span class="search-icon">{{ icono("lupa", 16) }}</span>
+    <input type="text" name="q" value="{{ q }}" class="input-base input-search" placeholder="Buscar golosina..." aria-label="Buscar por código o nombre">
+  </div>
+  <button class="btn btn-secondary">Buscar</button>
+  {% if q %}<a class="btn btn-ghost" href="{{ request.path }}">Ver todos</a>{% endif %}
+</form>
+{% endmacro %}
