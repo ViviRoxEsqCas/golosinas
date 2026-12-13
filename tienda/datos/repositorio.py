@@ -4,7 +4,6 @@ from dataclasses import replace
 from datetime import datetime
 
 import psycopg
-from psycopg import sql
 
 from tienda.errores import StockInsuficienteError
 from tienda.modelos import Producto
@@ -41,36 +40,27 @@ class Repositorio:
 
     `dsn` es la dirección de conexión, por ejemplo
     "postgresql://usuario:clave@localhost:5432/golosinas".
-    `esquema` separa conjuntos de datos dentro de la misma base (la demostración
-    de 500 productos y cada prueba usan el suyo).
     """
 
-    def __init__(self, dsn, esquema="public"):
-        self.esquema = esquema
+    def __init__(self, dsn):
         # autocommit: cada consulta suelta se confirma sola y no deja una
         # transacción abierta; las escrituras usan transaction() explícito.
         # El servidor web atiende en varios hilos; la aplicación los pone en
         # fila con un candado, así que pueden compartir la conexión.
         self.conexion = psycopg.connect(dsn, autocommit=True)
         try:
-            nombre = sql.Identifier(esquema)
-            self.conexion.execute(
-                sql.SQL("CREATE SCHEMA IF NOT EXISTS {}").format(nombre))
-            self.conexion.execute(
-                sql.SQL("SET search_path TO {}").format(nombre))
             self.conexion.execute(ESQUEMA)
         except psycopg.Error:
             self.conexion.close()
             raise
 
+    def destino(self):
+        """Texto "base @ servidor:puerto" (sin usuario ni contraseña)."""
+        datos = self.conexion.info
+        return f"{datos.dbname} @ {datos.host}:{datos.port}"
+
     def cerrar(self):
         self.conexion.close()
-
-    def borrar_esquema(self):
-        """Elimina el esquema y todos sus datos (lo usan las pruebas y la demo)."""
-        self.conexion.execute(
-            sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(
-                sql.Identifier(self.esquema)))
 
     def agregar_producto(self, producto):
         with self.conexion.transaction():  # confirma al salir; revierte si hay error

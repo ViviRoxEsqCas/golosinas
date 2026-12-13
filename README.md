@@ -44,10 +44,9 @@ python -m pip install -r requirements.txt
 
 ```
 docker run --name golosinas-pg -e POSTGRES_PASSWORD=clave -e POSTGRES_DB=golosinas -p 5432:5432 -d postgres:16
-docker exec golosinas-pg createdb -U postgres golosinas_test
 ```
 
-Con un PostgreSQL ya instalado: `createdb golosinas` y `createdb golosinas_test`.
+Con un PostgreSQL ya instalado: `createdb golosinas`.
 
 **2. Indicar la dirección de conexión** (la plantilla está en `.env.example`):
 
@@ -85,39 +84,16 @@ de presentar. Para volver al estado inicial, detenga el programa y vacíe las ta
 psql "$DATABASE_URL" -c "TRUNCATE detalle_venta, ventas, productos RESTART IDENTITY"
 ```
 
-Demostración con 500 productos (usa un esquema aparte, `demo_500`, en la misma base):
+## Dónde se guardan los datos
 
-```
-python cargar_500_productos.py
-python main.py --esquema demo_500
-```
+Al iniciar, la consola indica la base en uso, por ejemplo
+`Datos guardados en PostgreSQL: golosinas @ localhost:5433`. Las tablas son `productos`,
+`ventas` y `detalle_venta`, en el esquema `public`. En pgAdmin: base `golosinas`,
+**Schemas > public > Tables** (clic derecho en la tabla, **View/Edit Data > All Rows**;
+use **Refresh** si no ve los cambios).
 
-## Pruebas
-
-Necesitan una base PostgreSQL **de pruebas**, distinta de la real, indicada en
-`TEST_DATABASE_URL`. Cada prueba crea un esquema propio (`prueba_...`) y lo elimina al
-terminar. Sin esa variable, las pruebas se **omiten** (el resultado dice `skipped`).
-
-```
-export TEST_DATABASE_URL="postgresql://postgres:clave@localhost:5432/golosinas_test"
-python -m unittest -v
-```
-
-Ver los tiempos medidos para RNF2:
-
-```
-python -m unittest tests.test_rendimiento -v
-```
-
-Cobertura de líneas y decisiones (opcional, útil para caja blanca):
-
-```
-python -m pip install -r requirements-dev.txt
-python -m coverage run -m unittest
-python -m coverage report
-```
-
-Las pruebas usan esquemas temporales: nunca modifican los datos de `DATABASE_URL`.
+Los productos se guardan al registrarlos. El carrito **no** se guarda: el stock baja y
+la venta queda en `ventas` y `detalle_venta` solo al pulsar **Registrar venta**.
 
 ## Arquitectura
 
@@ -139,7 +115,6 @@ requisitos RF1 a RF4 no dependen de ella.
 | Archivo | Responsabilidad |
 |---|---|
 | `main.py` | Inicia el servidor y abre el navegador |
-| `cargar_500_productos.py` | Genera el esquema de demostración con 500 productos |
 | `tienda/modelos.py` | Clases `Producto`, `ItemSolicitado`, `LineaVenta`, `Venta` |
 | `tienda/errores.py` | Errores de negocio con mensajes para el usuario |
 | `tienda/datos/repositorio.py` | Clase `Repositorio`: tablas, consultas y transacciones |
@@ -160,9 +135,6 @@ requisitos RF1 a RF4 no dependen de ella.
 | `tienda/extras/datos.py` | Consultas de los módulos adicionales |
 | `tienda/extras/rutas.py` | Páginas de los módulos adicionales |
 | `tienda/extras/templates/` | HTML de los módulos adicionales |
-| `tests/apoyo.py` | Datos iniciales comunes de las pruebas |
-| `tests/test_*.py` | Pruebas de los requisitos, las páginas y el rendimiento |
-| `tests/extras/` | Pruebas de los módulos adicionales |
 
 ## Diseño y fotografías
 
@@ -242,4 +214,3 @@ para publicarse en internet**.
 5. Pedir 6 unidades de `G009` (hay 5): el sistema lo impide.
 6. Registrar la venta y mostrar que el stock bajó.
 7. **Adicionales:** ver el comprobante, reponer stock y revisar el resumen.
-8. Abrir la demostración (`python main.py --esquema demo_500`) y ejecutar las pruebas.

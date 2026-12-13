@@ -6,7 +6,6 @@ variable de entorno DATABASE_URL (ver .env.example).
 Uso:
     python main.py                      sistema completo
     python main.py --basico             solo los requisitos del proyecto (RF1 a RF4)
-    python main.py --esquema demo_500   usa otro conjunto de datos (esquema)
     python main.py --puerto 8000        usa otro puerto
 """
 
@@ -16,15 +15,11 @@ import sys
 import threading
 import webbrowser
 
-ESQUEMA_PREDETERMINADO = "public"
-
 
 def leer_argumentos():
     analizador = argparse.ArgumentParser(description="Venta de golosinas")
     analizador.add_argument("--dsn", default=os.environ.get("DATABASE_URL"),
                             help="dirección de PostgreSQL (o variable DATABASE_URL)")
-    analizador.add_argument("--esquema", default=ESQUEMA_PREDETERMINADO,
-                            help="esquema de la base donde se guardan los datos")
     analizador.add_argument("--basico", action="store_true",
                             help="oculta los módulos adicionales")
     analizador.add_argument("--puerto", type=int, default=5000)
@@ -49,7 +44,7 @@ def main():
         print("Falta una dependencia. Ejecute: python -m pip install -r requirements.txt")
         return 1
     try:
-        repositorio = Repositorio(opciones.dsn, opciones.esquema)
+        repositorio = Repositorio(opciones.dsn)
         cargar_si_esta_vacio(repositorio)
     except ErrorBaseDatos as error:
         # No se muestra la dirección completa: puede contener la contraseña.
@@ -58,6 +53,7 @@ def main():
 
     app = crear_app(repositorio, con_extras=not opciones.basico)
     direccion = f"http://127.0.0.1:{opciones.puerto}"
+    print(f"Datos guardados en PostgreSQL: {repositorio.destino()}")
     print(f"Sistema disponible en {direccion}  (Ctrl+C para detenerlo)")
     if not opciones.sin_navegador:
         threading.Timer(1.0, webbrowser.open, [direccion]).start()

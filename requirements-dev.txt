@@ -1,3 +1,0 @@
--r requirements.txt
-# Opcional: cobertura de líneas y decisiones (pruebas de caja blanca).
-coverage>=7.0
