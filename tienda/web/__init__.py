@@ -1,12 +1,12 @@
 """Capa web (Flask): recibe los formularios y muestra las páginas."""
 
 import secrets
-import sqlite3
 import threading
 
 from flask import Flask, abort, g, redirect, render_template, request, url_for
 from werkzeug.exceptions import HTTPException
 
+from tienda.datos.repositorio import ErrorBaseDatos
 from tienda.negocio.servicio_productos import ServicioProductos
 from tienda.negocio.servicio_ventas import ServicioVentas
 from tienda.web import rutas_productos, rutas_venta
@@ -81,7 +81,7 @@ def _manejar_errores(app):
     def error_http(error):
         return pagina(error.code, MENSAJES_HTTP.get(error.code, "Solicitud no válida."))
 
-    @app.errorhandler(sqlite3.Error)
+    @app.errorhandler(ErrorBaseDatos)
     def error_base(error):
         app.logger.exception(error)
         return pagina(500, "No se pudo acceder a la base de datos.")

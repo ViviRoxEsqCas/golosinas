@@ -1,5 +1,47 @@
+# --- Python ---
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# --- Entornos virtuales ---
+.venv/
+venv/
+env/
+
+# --- Secretos y configuración local: NUNCA subir (contienen contraseñas) ---
+.env
+.env.*
+!.env.example
+
+# --- Bases de datos locales y respaldos ---
+# Los *.db son de la versión anterior con SQLite (golosinas_bolivia.db, demo_500.db).
 *.db
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+pgdata/
+
+# --- Pruebas y cobertura ---
 .coverage
+.coverage.*
 htmlcov/
+.pytest_cache/
+
+# --- Editores, sistema operativo y registros ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# --- Fotografías propias (opcional) ---
+# Se suben por defecto. Si no quiere publicarlas, quite el "#" de estas líneas;
+# los .gitkeep conservan las carpetas vacías.
+# tienda/web/static/images/productos/*
+# tienda/web/static/images/especiales/*
+# tienda/web/static/images/modal/*
+# !tienda/web/static/images/*/.gitkeep

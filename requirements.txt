@@ -1,2 +1,4 @@
-# Única dependencia externa: el servidor web.
+# Dependencias externas: el servidor web y el conector de PostgreSQL.
+# "binary" incluye la biblioteca de cliente: no hace falta instalar libpq.
 Flask>=3.0,<4
+psycopg[binary]>=3.1,<4

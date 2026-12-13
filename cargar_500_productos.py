@@ -1,16 +1,17 @@
-"""Crea una base de datos de demostración con 500 productos (RNF1 y RNF2).
+"""Crea un conjunto de datos de demostración con 500 productos (RNF1 y RNF2).
 
-No modifica golosinas.db. Uso:
+Lo guarda en el esquema `demo_500` de la misma base PostgreSQL; no modifica
+los datos reales (esquema `public`). Uso:
     python cargar_500_productos.py
-    python main.py demo_500.db
+    python main.py --esquema demo_500
 """
 
-from pathlib import Path
+import os
 
 from tienda.datos.repositorio import Repositorio
 from tienda.negocio.servicio_productos import ServicioProductos
 
-RUTA_DEMO = Path(__file__).resolve().parent / "demo_500.db"
+ESQUEMA_DEMO = "demo_500"
 TOTAL_PRODUCTOS = 500
 
 
@@ -29,11 +30,14 @@ def cargar(repositorio, total=TOTAL_PRODUCTOS):
 
 
 if __name__ == "__main__":
-    repositorio_demo = Repositorio(RUTA_DEMO)
+    dsn = os.environ.get("DATABASE_URL")
+    if not dsn:
+        raise SystemExit("Defina DATABASE_URL (ver .env.example) antes de ejecutar.")
+    repositorio_demo = Repositorio(dsn, ESQUEMA_DEMO)
     try:
         cantidad = cargar(repositorio_demo)
         print(f"Productos agregados: {cantidad}")
         print(f"Total en el catálogo: {repositorio_demo.contar_productos()}")
-        print("Para verlos ejecute: python main.py demo_500.db")
+        print(f"Para verlos ejecute: python main.py --esquema {ESQUEMA_DEMO}")
     finally:
         repositorio_demo.cerrar()

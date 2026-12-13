@@ -1,1 +1,1 @@
-"""Capa de datos: almacenamiento en SQLite."""
+"""Capa de datos: almacenamiento en PostgreSQL."""
