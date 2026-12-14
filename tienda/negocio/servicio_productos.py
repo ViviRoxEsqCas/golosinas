@@ -33,15 +33,22 @@ class ServicioProductos:
     def __init__(self, repositorio):
         self.repositorio = repositorio
 
-    def siguiente_codigo(self):
-        """Genera el próximo código G seguido de al menos tres dígitos."""
+    def siguiente_codigo(self, ocupados=()):
+        """Genera el próximo código G seguido de al menos tres dígitos.
+
+        Salta los códigos "ocupados" (en mayúsculas), por ejemplo los que ya
+        tienen una fotografía guardada: un producto nuevo no debe heredarla.
+        """
         mayor = 0
         for producto in self.repositorio.listar_productos():
             coincidencia = re.fullmatch(
                 r"G([0-9]{3,})", producto.codigo, re.IGNORECASE)
             if coincidencia:
                 mayor = max(mayor, int(coincidencia.group(1)))
-        return f"G{mayor + 1:03d}"
+        numero = mayor + 1
+        while f"G{numero:03d}" in ocupados:
+            numero += 1
+        return f"G{numero:03d}"
 
     def registrar(self, codigo, nombre, precio, stock):
         """RF1. Recibe los textos del formulario y devuelve el Producto creado."""

@@ -4,11 +4,16 @@ from flask import Blueprint, current_app, flash, redirect, render_template, requ
 
 from tienda.errores import ErrorNegocio
 from tienda.web.imagenes import (
-    ErrorImagen, guardar_imagen_producto, validar_imagen_subida,
+    ErrorImagen, codigos_con_imagen, guardar_imagen_producto,
+    validar_imagen_subida,
 )
 
 rutas = Blueprint("productos", __name__, url_prefix="/productos")
 CAMPOS = ("nombre", "precio", "stock")
+
+
+def _codigo_nuevo():
+    return current_app.productos.siguiente_codigo(codigos_con_imagen())
 
 
 def _pagina(valores=None, errores=None, error=None, estado=200):
@@ -24,7 +29,7 @@ def _pagina(valores=None, errores=None, error=None, estado=200):
     return render_template(
         "productos.html", productos=productos, q=q,
         producto_seleccionado=producto_seleccionado,
-        codigo_nuevo=current_app.productos.siguiente_codigo(),
+        codigo_nuevo=_codigo_nuevo(),
         error_busqueda=error_busqueda, valores=valores or {},
         errores=errores or {}, error_registro=error, abrir_registro=abrir,
     ), estado
@@ -45,7 +50,7 @@ def registrar():
 
     try:
         producto = current_app.productos.registrar(
-            codigo=current_app.productos.siguiente_codigo(), **valores)
+            codigo=_codigo_nuevo(), **valores)
     except ErrorNegocio as problema:
         # Se conserva lo escrito para que el usuario lo corrija.
         errores = getattr(problema, "errores", {})

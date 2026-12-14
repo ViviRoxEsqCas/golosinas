@@ -82,6 +82,19 @@ de presentar. Para volver al estado inicial, detenga el programa y vacíe las ta
 psql "$DATABASE_URL" -c "TRUNCATE detalle_venta, ventas, productos RESTART IDENTITY"
 ```
 
+## Pruebas
+
+Las pruebas usan una base aparte (cada una crea un esquema temporal y lo borra al terminar):
+
+```
+createdb golosinas_pruebas
+export TEST_DATABASE_URL="postgresql://postgres:clave@localhost:5432/golosinas_pruebas"
+python -m unittest -v
+```
+
+En PowerShell la variable se define con `$env:TEST_DATABASE_URL = "..."` y en cmd con
+`set TEST_DATABASE_URL=...`. Si no está definida, las pruebas se omiten.
+
 ## Dónde se guardan los datos
 
 Al iniciar, la consola indica la base en uso, por ejemplo
@@ -92,6 +105,9 @@ use **Refresh** si no ve los cambios).
 
 Los productos se guardan al registrarlos. El carrito **no** se guarda: el stock baja y
 la venta queda en `ventas` y `detalle_venta` solo al pulsar **Registrar venta**.
+
+Si PostgreSQL se reinicia mientras el sistema está abierto, la conexión se vuelve a abrir
+sola en la siguiente solicitud.
 
 ## Arquitectura
 
@@ -133,6 +149,7 @@ requisitos RF1 a RF4 no dependen de ella.
 | `tienda/extras/datos.py` | Consultas de los módulos adicionales |
 | `tienda/extras/rutas.py` | Páginas de los módulos adicionales |
 | `tienda/extras/templates/` | HTML de los módulos adicionales |
+| `tests/test_trazabilidad.py` | Pruebas de caja negra y caja blanca |
 
 ## Diseño y fotografías
 
@@ -151,6 +168,9 @@ su espacio (`.jpg`, `.jpeg`, `.png` o `.webp`) y recargue la página.
 | Foto de cada producto | `productos/G001.jpg` (el código) | 4:5 |
 | Portada del catálogo | `portada.jpg` | 16:10 |
 | Ventana de registro (se elige una al azar) | `modal/modal-ambient-01.jpg` a `03` | 4:3 |
+
+Un producto nuevo nunca recibe un código que ya tenga una foto guardada, para que no
+herede la imagen de otro.
 
 | Archivo | Contenido |
 |---|---|
@@ -187,8 +207,8 @@ guarda completa o no se guarda.
 | Comprensibilidad y complejidad | Métodos cortos y condiciones simples | Complejidad ciclomática |
 | Testeabilidad | La lógica no depende de la pantalla | Un esquema aislado por prueba |
 | Usabilidad | Menú por secciones, mensajes por campo, confirmación de venta | Demostración y prueba con usuarios (pendiente) |
-| Seguridad básica | Solo accesible desde la propia computadora, consultas con parámetros, texto escapado | `test_web.py` |
-| Eficiencia | PostgreSQL local | `test_rendimiento.py` y prueba de páginas en `test_web.py` |
+| Seguridad básica | Solo accesible desde la propia computadora, consultas con parámetros, texto escapado | `tests/test_trazabilidad.py` |
+| Eficiencia | PostgreSQL local | Pruebas con 500 productos en `tests/test_trazabilidad.py` |
 | Portabilidad | Python, navegador y PostgreSQL; dos dependencias (Flask y psycopg) | Ejecutar las pruebas en cada sistema de destino |
 
 **Sobre las normas ISO:** el proyecto toma sus atributos como guía; **no se declara

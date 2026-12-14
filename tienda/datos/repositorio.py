@@ -47,6 +47,7 @@ class Repositorio:
         # transacción abierta; las escrituras usan transaction() explícito.
         # El servidor web atiende en varios hilos; la aplicación los pone en
         # fila con un candado, así que pueden compartir la conexión.
+        self.dsn = dsn
         self.conexion = psycopg.connect(dsn, autocommit=True)
         try:
             self.conexion.execute(ESQUEMA)
@@ -58,6 +59,17 @@ class Repositorio:
         """Texto "base @ servidor:puerto" (sin usuario ni contraseña)."""
         datos = self.conexion.info
         return f"{datos.dbname} @ {datos.host}:{datos.port}"
+
+    def comprobar_conexion(self):
+        """Si la conexión se cortó (p. ej. PostgreSQL se reinició), abre otra.
+
+        Si el servidor sigue sin responder, lanza ErrorBaseDatos.
+        """
+        try:
+            self.conexion.execute("SELECT 1")
+        except psycopg.OperationalError:
+            self.conexion.close()
+            self.conexion = psycopg.connect(self.dsn, autocommit=True)
 
     def cerrar(self):
         self.conexion.close()

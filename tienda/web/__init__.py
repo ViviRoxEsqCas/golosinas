@@ -21,6 +21,10 @@ MENSAJES_HTTP = {
 }
 
 
+# El servidor escucha solo en esta computadora: estos son sus únicos nombres.
+ANFITRIONES_LOCALES = {"127.0.0.1", "localhost"}
+
+
 def crear_app(repositorio, con_extras=True):
     """Arma la aplicación. Con con_extras=False quedan solo RF1 a RF4."""
     app = Flask(__name__)
@@ -57,6 +61,9 @@ def _proteger_solicitudes(app):
 
     @app.before_request
     def antes():
+        # Un dominio ajeno que apunte a 127.0.0.1 no puede usar la aplicación.
+        if request.host.rsplit(":", 1)[0].lower() not in ANFITRIONES_LOCALES:
+            abort(403)
         # Otra página web abierta en el navegador no puede enviar formularios.
         origen = request.headers.get("Origin")
         if request.method == "POST" and origen:
@@ -64,6 +71,9 @@ def _proteger_solicitudes(app):
                 abort(403)
         candado.acquire()  # una solicitud a la vez sobre la base y el carrito
         g.con_candado = True
+        # Los archivos estáticos no usan la base y deben cargar aunque falle.
+        if request.endpoint != "static":
+            app.repositorio.comprobar_conexion()
 
     @app.teardown_request
     def despues(_error):

@@ -119,6 +119,11 @@ def _archivos(carpeta):
     return g.imagenes[carpeta]
 
 
+def codigos_con_imagen():
+    """Códigos (en mayúsculas) que ya tienen una fotografía de producto."""
+    return set(_archivos("productos"))
+
+
 def ruta_imagen(carpeta, nombre):
     """Dirección de la imagen, o None si todavía no existe."""
     archivo = _archivos(carpeta).get(nombre.upper())
