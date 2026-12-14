@@ -1,6 +1,9 @@
 """Página de venta: carrito, total (RF4) y registro de la venta (RF3)."""
 
-from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint, current_app, flash, jsonify, redirect, render_template, request,
+    url_for,
+)
 
 from tienda.errores import ErrorNegocio
 from tienda.modelos import ItemSolicitado
@@ -24,15 +27,22 @@ def _calcular_carrito():
 
 def _pagina(valores=None, errores=None, error=None, estado=200,
             error_carrito=None):
-    buscado = request.args.get("q", "")
+    q = request.args.get("q", "")
+    producto_seleccionado = request.args.get("producto", "")
+    buscado = producto_seleccionado or q
     try:
+        productos_validacion = current_app.productos.buscar("")
         productos, error_busqueda = current_app.productos.buscar(buscado), None
     except ErrorNegocio as problema:
-        productos, error_busqueda, estado = [], str(problema), 400
+        productos, productos_validacion = [], []
+        error_busqueda, estado = str(problema), 400
     venta = _calcular_carrito()
     abrir = bool(error_carrito or request.args.get("carrito"))
     return render_template(
-        "venta.html", productos=productos, q=buscado, venta=venta,
+        "venta.html", productos=productos,
+        productos_validacion=productos_validacion, q=q,
+        producto_seleccionado=producto_seleccionado,
+        venta=venta,
         error_busqueda=error_busqueda, errores=errores or {}, error=error,
         error_carrito=error_carrito, abrir_carrito=abrir,
         valores=valores or {"codigo": "", "cantidad": "1"},
@@ -50,6 +60,7 @@ def ver():
 
 @rutas.post("/agregar")
 def agregar():
+    es_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
     valores = {c: request.form.get(c, "") for c in ("codigo", "cantidad")}
     try:
         datos = entradas.leer_campos({
@@ -61,10 +72,25 @@ def agregar():
     except ErrorNegocio as problema:
         errores = getattr(problema, "errores", {})
         general = None if errores else str(problema)
+        if es_ajax:
+            return jsonify(
+                ok=False, mensaje=general or " ".join(errores.values())), 400
         return _pagina(valores, errores, general, estado=400)
     current_app.carrito = [ItemSolicitado(x.codigo, x.cantidad) for x in venta.lineas]
     agregado = next(x for x in venta.lineas if x.codigo == nuevo.codigo)
-    flash(f"{agregado.nombre} agregado al carrito.", "toast")
+    mensaje = f"{agregado.nombre} agregado al carrito."
+    if es_ajax:
+        lineas = venta.lineas
+        return jsonify(
+            ok=True,
+            mensaje=mensaje,
+            unidades=sum(linea.cantidad for linea in lineas),
+            total=current_app.jinja_env.filters["dinero"](venta.total_centimos),
+            contenido=render_template(
+                "carrito_contenido.html", lineas=lineas,
+                total=venta.total_centimos, venta=venta, error_carrito=None),
+        )
+    flash(mensaje, "toast")
     if request.form.get("desde_tarjeta"):  # vuelve a la misma tarjeta
         return redirect(url_for("venta.ver", _anchor=f"p-{agregado.codigo}"))
     return _volver()

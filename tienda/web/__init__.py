@@ -26,7 +26,7 @@ def crear_app(repositorio, con_extras=True):
     app = Flask(__name__)
     app.config.update(
         SECRET_KEY=secrets.token_hex(16),
-        MAX_CONTENT_LENGTH=16 * 1024,
+        MAX_CONTENT_LENGTH=6 * 1024 * 1024,
         CON_EXTRAS=con_extras,
     )
     app.repositorio = repositorio

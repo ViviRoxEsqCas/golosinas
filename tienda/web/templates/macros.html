@@ -63,13 +63,20 @@
 </article>
 {% endmacro %}
 
-{% macro buscador(q) %}
+{% macro buscador(q, productos, producto_seleccionado="") %}
 <form method="get" class="buscador" role="search">
   <div class="search-field">
     <span class="search-icon">{{ icono("lupa", 16) }}</span>
     <input type="text" name="q" value="{{ q }}" class="input-base input-search" placeholder="Buscar golosina..." aria-label="Buscar por código o nombre">
   </div>
+  <select name="producto" class="input-base product-search-select"
+          aria-label="Seleccionar un producto">
+    <option value="">Elegir producto...</option>
+    {% for producto in productos %}
+    <option value="{{ producto.codigo }}"{% if producto.codigo == producto_seleccionado %} selected{% endif %}>{{ producto.codigo }} · {{ producto.nombre }}</option>
+    {% endfor %}
+  </select>
   <button class="btn btn-secondary">Buscar</button>
-  {% if q %}<a class="btn btn-ghost" href="{{ request.path }}">Ver todos</a>{% endif %}
+  {% if q or producto_seleccionado %}<a class="btn btn-ghost" href="{{ request.path }}">Ver todos</a>{% endif %}
 </form>
 {% endmacro %}

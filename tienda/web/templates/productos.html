@@ -2,24 +2,23 @@
 {% from "iconos.html" import icono %}
 {% from "macros.html" import campo, espacio, tarjeta, buscador with context %}
 {% block titulo %}Catálogo{% endblock %}
-{% block antetitulo %}Colección &amp; vitrina de confitería{% endblock %}
-{% block encabezado %}Dulces de <em>Bolivia</em>{% endblock %}
+{% block antetitulo %}ESQUIVEL CASTILLO VIVIAN ROXANA{% endblock %}
+{% block encabezado %}Sistema de Venta de<em>Golosinas</em>{% endblock %}
 {% block subtitulo %}Registra golosinas y encuentra las del catálogo. Precios en bolivianos.{% endblock %}
 {% block acciones %}
-  {{ buscador(q) }}
+  {{ buscador(q, productos, producto_seleccionado) }}
   <button type="button" class="btn btn-primary" data-modal-open="modalRegistro">{{ icono("mas", 16) }} Registrar golosina</button>
 {% endblock %}
 {% block contenido %}
 {% if error_busqueda %}<p class="aviso error" role="alert">{{ error_busqueda }}</p>{% endif %}
-{% if not q %}
+{% if not q and not producto_seleccionado %}
 <div class="editorial-banner-card">
   <div>
-    <span class="banner-tag">Vitrina de temporada</span>
+    <span class="banner-tag">Golosinas</span>
     <h2 class="banner-heading">Sabores de la casa</h2>
-    <p class="banner-description">Chocolates de Sucre, confites y dulces artesanales, presentados con amplitud para que cada color destaque.</p>
+    <p class="banner-description">Chocolates, confites y dulces, presentados con amplitud para que cada color destaque.</p>
     <div class="banner-actions">
       <button type="button" class="btn btn-secondary" data-modal-open="modalRegistro">Añadir pieza</button>
-      {% if config.CON_EXTRAS %}<a class="btn btn-ghost" href="{{ url_for('extras.especiales') }}">Ver vitrina especial</a>{% endif %}
     </div>
   </div>
   <div class="banner-photo-wrapper">
@@ -69,15 +68,24 @@
       <p class="modal-subtitle">Completa los datos para incorporarla al catálogo.</p>
     </div>
     {% if error_registro %}<p class="aviso error" role="alert">{{ error_registro }}</p>{% endif %}
-    <form class="modal-form" method="post" action="{{ url_for('productos.registrar') }}" novalidate>
+    <form class="modal-form" method="post" action="{{ url_for('productos.registrar') }}"
+          enctype="multipart/form-data" novalidate>
       <div class="form-grid-two">
-        {{ campo("codigo", "Código", valores, errores, ayuda="G013") }}
+            <div class="form-group codigo-generado">
+              <span class="form-label">Código asignado automáticamente</span>
+              <output class="codigo-generado-valor">{{ codigo_nuevo }}</output>
+            </div>
         {{ campo("nombre", "Nombre de la golosina", valores, errores, ayuda="Alfajor de maicena") }}
       </div>
       <div class="form-grid-two">
         {{ campo("precio", "Precio (Bs)", valores, errores, modo="decimal", ayuda="3.50") }}
         {{ campo("stock", "Stock inicial", valores, errores, modo="numeric", ayuda="50") }}
       </div>
+      <label class="form-label">Fotografía del producto (opcional)
+        <input class="input-base input-file" type="file" name="imagen"
+               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+      </label>
+      <p class="nota">Se guardará usando el código del producto como nombre. JPG, PNG o WebP; máximo 5 MB.</p>
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" data-modal-close>Cancelar</button>
         <button class="btn btn-primary">Guardar producto</button>

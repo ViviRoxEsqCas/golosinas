@@ -3,21 +3,28 @@
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 
 from tienda.errores import ErrorNegocio
+from tienda.web.imagenes import (
+    ErrorImagen, guardar_imagen_producto, validar_imagen_subida,
+)
 
 rutas = Blueprint("productos", __name__, url_prefix="/productos")
-CAMPOS = ("codigo", "nombre", "precio", "stock")
+CAMPOS = ("nombre", "precio", "stock")
 
 
 def _pagina(valores=None, errores=None, error=None, estado=200):
-    # La ventana de registro se abre si se pidió o si hay algo que corregir.
-    abrir = bool(request.args.get("nuevo") or errores or error)
-    buscado = request.args.get("q", "")
+    # La ventana de registro se reabre si hay algo que corregir.
+    abrir = bool(errores or error)
+    q = request.args.get("q", "")
+    producto_seleccionado = request.args.get("producto", "")
+    buscado = producto_seleccionado or q
     try:
         productos, error_busqueda = current_app.productos.buscar(buscado), None
     except ErrorNegocio as problema:
         productos, error_busqueda, estado = [], str(problema), 400
     return render_template(
-        "productos.html", productos=productos, q=buscado,
+        "productos.html", productos=productos, q=q,
+        producto_seleccionado=producto_seleccionado,
+        codigo_nuevo=current_app.productos.siguiente_codigo(),
         error_busqueda=error_busqueda, valores=valores or {},
         errores=errores or {}, error_registro=error, abrir_registro=abrir,
     ), estado
@@ -32,11 +39,29 @@ def listar():
 def registrar():
     valores = {campo: request.form.get(campo, "") for campo in CAMPOS}
     try:
-        producto = current_app.productos.registrar(**valores)
+        imagen = validar_imagen_subida(request.files.get("imagen"))
+    except ErrorImagen as problema:
+        return _pagina(valores, error=str(problema), estado=400)
+
+    try:
+        producto = current_app.productos.registrar(
+            codigo=current_app.productos.siguiente_codigo(), **valores)
     except ErrorNegocio as problema:
         # Se conserva lo escrito para que el usuario lo corrija.
         errores = getattr(problema, "errores", {})
         general = None if errores else str(problema)
         return _pagina(valores, errores, general, estado=400)
+
+    if imagen:
+        try:
+            guardar_imagen_producto(producto.codigo, imagen)
+        except ErrorImagen as problema:
+            current_app.logger.exception(
+                "No se pudo guardar la imagen de %s.", producto.codigo)
+            flash(
+                f"Producto {producto.codigo} registrado, pero no se pudo "
+                f"guardar su imagen: {problema}", "error")
+            return redirect(url_for("productos.listar"))
+
     flash(f"Producto {producto.codigo} registrado.", "exito")
     return redirect(url_for("productos.listar"))

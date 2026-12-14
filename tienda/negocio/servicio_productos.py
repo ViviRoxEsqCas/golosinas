@@ -1,5 +1,6 @@
 """Gestión del catálogo: registrar (RF1) y buscar (RF2) productos."""
 
+import re
 import unicodedata
 from functools import partial
 
@@ -31,6 +32,16 @@ class ServicioProductos:
 
     def __init__(self, repositorio):
         self.repositorio = repositorio
+
+    def siguiente_codigo(self):
+        """Genera el próximo código G seguido de al menos tres dígitos."""
+        mayor = 0
+        for producto in self.repositorio.listar_productos():
+            coincidencia = re.fullmatch(
+                r"G([0-9]{3,})", producto.codigo, re.IGNORECASE)
+            if coincidencia:
+                mayor = max(mayor, int(coincidencia.group(1)))
+        return f"G{mayor + 1:03d}"
 
     def registrar(self, codigo, nombre, precio, stock):
         """RF1. Recibe los textos del formulario y devuelve el Producto creado."""

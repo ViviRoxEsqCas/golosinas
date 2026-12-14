@@ -1,0 +1,34 @@
+{% from "macros.html" import producto with context %}
+<div class="modal-scroll-body">
+  <span class="banner-tag">Módulo 1 · Cálculo de venta</span>
+  <h2 class="modal-title" id="tituloCarrito">Tu compra</h2>
+  {% if error_carrito %}<p class="aviso error" role="alert">{{ error_carrito }}</p>{% endif %}
+  <div class="tabla-ancha">
+    <table>
+      <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th><th></th></tr></thead>
+      <tbody>
+      {% for x in lineas %}
+        <tr>
+          <td>{{ producto(x.codigo, x.nombre) }}</td><td class="num">{{ x.cantidad }}</td><td class="num">{{ x.precio_centimos|dinero }}</td><td class="num">{{ x.subtotal_centimos|dinero }}</td>
+          <td class="num">
+            <form method="post" action="{{ url_for('venta.quitar') }}">
+              <input type="hidden" name="codigo" value="{{ x.codigo }}"><button class="btn btn-ghost">Quitar</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="nota">El carrito está vacío.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="total"><small>TOTAL:</small> {{ total|dinero }}</p>
+  <div class="acciones">
+    <form method="post" action="{{ url_for('venta.vaciar') }}"><button class="btn btn-secondary">Vaciar carrito</button></form>
+    <form method="post" action="{{ url_for('venta.registrar') }}"
+          {% if venta %}data-confirmar="¿Registrar la venta por {{ total|dinero }}?"{% endif %}>
+      <input type="hidden" name="total" value="{{ total }}">
+      <button class="btn btn-primary">Registrar venta</button>
+    </form>
+  </div>
+</div>

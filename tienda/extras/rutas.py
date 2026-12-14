@@ -8,6 +8,10 @@ from flask import (
 from tienda.errores import ErrorNegocio, ProductoNoEncontradoError
 from tienda.extras.inventario import ServicioInventario
 from tienda.extras.reportes import STOCK_BAJO, ServicioReportes
+from tienda.web.imagenes import (
+    ErrorImagen, eliminar_imagen_producto, guardar_imagen_producto,
+    validar_imagen_subida,
+)
 
 rutas = Blueprint("extras", __name__, template_folder="templates")
 
@@ -54,6 +58,18 @@ def editar(codigo):
     return _pagina_editar(_producto_o_404(codigo))
 
 
+def _pagina_editar_con_error(producto, valores, problema, estado=400):
+    errores = getattr(problema, "errores", {})
+    general = None if errores else str(problema)
+    precio = producto.precio_centimos
+    mostrados = {
+        "nombre": producto.nombre,
+        "precio": f"{precio // 100}.{precio % 100:02d}",
+        **valores,
+    }
+    return _pagina_editar(producto, mostrados, errores, general, estado)
+
+
 def _aplicar(codigo, campos, operacion, mensaje):
     """Ejecuta una operación del formulario y muestra su resultado."""
     producto = _producto_o_404(codigo)
@@ -63,21 +79,41 @@ def _aplicar(codigo, campos, operacion, mensaje):
     except ProductoNoEncontradoError:
         abort(404)
     except ErrorNegocio as problema:
-        errores = getattr(problema, "errores", {})
-        general = None if errores else str(problema)
-        # Los campos que no venían en este formulario muestran el valor actual.
-        precio = producto.precio_centimos
-        mostrados = {"nombre": producto.nombre,
-                     "precio": f"{precio // 100}.{precio % 100:02d}", **valores}
-        return _pagina_editar(producto, mostrados, errores, general, 400)
+        return _pagina_editar_con_error(producto, valores, problema)
     flash(mensaje.format(p=resultado), "exito")
     return redirect(url_for("extras.inventario"))
 
 
 @rutas.post("/inventario/<codigo>/editar")
 def guardar(codigo):
-    return _aplicar(codigo, ("nombre", "precio"), _inventario().editar,
-                    "Producto {p.codigo} actualizado.")
+    producto = _producto_o_404(codigo)
+    valores = {campo: request.form.get(campo, "") for campo in ("nombre", "precio")}
+    try:
+        imagen = validar_imagen_subida(request.files.get("imagen"))
+    except ErrorImagen as problema:
+        return _pagina_editar(
+            producto, valores, error=str(problema), estado=400)
+
+    try:
+        actualizado = _inventario().editar(codigo, **valores)
+    except ProductoNoEncontradoError:
+        abort(404)
+    except ErrorNegocio as problema:
+        return _pagina_editar_con_error(producto, valores, problema)
+
+    if imagen:
+        try:
+            guardar_imagen_producto(actualizado.codigo, imagen)
+        except ErrorImagen as problema:
+            current_app.logger.exception(
+                "No se pudo guardar la nueva imagen de %s.", actualizado.codigo)
+            flash(
+                f"Los datos se guardaron, pero no se pudo reemplazar la imagen: "
+                f"{problema}", "error")
+            return redirect(url_for("extras.editar", codigo=actualizado.codigo))
+
+    flash(f"Producto {actualizado.codigo} actualizado.", "exito")
+    return redirect(url_for("extras.inventario"))
 
 
 @rutas.post("/inventario/<codigo>/reponer")
@@ -88,8 +124,38 @@ def reponer(codigo):
 
 @rutas.post("/inventario/<codigo>/eliminar")
 def eliminar(codigo):
-    return _aplicar(codigo, (), _inventario().eliminar,
-                    "Producto {p.codigo} eliminado.")
+    producto = _producto_o_404(codigo)
+    try:
+        eliminado = _inventario().eliminar(codigo)
+    except ProductoNoEncontradoError:
+        abort(404)
+    except ErrorNegocio as problema:
+        return _pagina_editar_con_error(producto, {}, problema)
+
+    estaba_en_carrito = any(
+        item.codigo == eliminado.codigo for item in current_app.carrito)
+    if estaba_en_carrito:
+        current_app.carrito = [
+            item for item in current_app.carrito
+            if item.codigo != eliminado.codigo
+        ]
+
+    try:
+        eliminar_imagen_producto(eliminado.codigo)
+    except OSError:
+        current_app.logger.exception(
+            "No se pudo eliminar la imagen de %s.", eliminado.codigo)
+        detalle_carrito = (
+            " También se retiró del carrito." if estaba_en_carrito else "")
+        flash(
+            f"Producto {eliminado.codigo} eliminado, pero no se pudo borrar "
+            f"su imagen.{detalle_carrito}", "error")
+        return redirect(url_for("extras.inventario"))
+
+    detalle_carrito = (
+        " También se retiró del carrito existente." if estaba_en_carrito else "")
+    flash(f"Producto {eliminado.codigo} eliminado.{detalle_carrito}", "exito")
+    return redirect(url_for("extras.inventario"))
 
 
 @rutas.get("/historial")
@@ -104,16 +170,6 @@ def comprobante(numero):
     if venta is None:
         abort(404)
     return render_template("extras/comprobante.html", venta=venta)
-
-
-@rutas.get("/especiales")
-def especiales():
-    return render_template("extras/especiales.html")
-
-
-@rutas.get("/preferencias")
-def preferencias():
-    return render_template("extras/preferencias.html")
 
 
 @rutas.get("/resumen")

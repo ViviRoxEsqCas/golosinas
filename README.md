@@ -19,10 +19,8 @@ Es una aplicación web que se ejecuta en su propia computadora y se usa desde el
 
 | Módulo | Función |
 |---|---|
-| Inventario | Editar nombre y precio, reponer stock, eliminar productos sin ventas |
+| Inventario | Editar nombre y precio, reponer stock y eliminar productos sin ventas (también se retiran del carrito) |
 | Historial | Lista de ventas y comprobante de cada una |
-| Especiales | Vitrina con espacios para fotografías de colecciones |
-| Preferencias | Mostrar u ocultar los stickers |
 | Resumen | Totales, productos por reponer y más vendidos |
 
 Todo lo adicional vive en `tienda/extras/`. Para mostrar **solo lo que pide el enunciado**:
@@ -153,7 +151,6 @@ su espacio (`.jpg`, `.jpeg`, `.png` o `.webp`) y recargue la página.
 | Foto de cada producto | `productos/G001.jpg` (el código) | 4:5 |
 | Portada del catálogo | `portada.jpg` | 16:10 |
 | Ventana de registro (se elige una al azar) | `modal/modal-ambient-01.jpg` a `03` | 4:3 |
-| Especiales | `especiales/especial-01.jpg` a `03` | 1:1 |
 
 | Archivo | Contenido |
 |---|---|
@@ -161,7 +158,6 @@ su espacio (`.jpg`, `.jpeg`, `.png` o `.webp`) y recargue la página.
 | `static/css/sistema.css` | Formularios, tablas y carrito |
 | `static/js/sidebar.js` | Barra lateral (contraer y menú móvil) |
 | `static/js/modal.js` | Ventanas modales y confirmaciones |
-| `static/js/preferencias.js` | Mostrar u ocultar stickers |
 | `web/imagenes.py` | Busca las fotografías |
 | `web/templates/iconos.html` | Iconos |
 

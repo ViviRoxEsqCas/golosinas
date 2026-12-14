@@ -2,6 +2,7 @@
 (function () {
   const confirmar = document.getElementById('modalConfirmar');
   const mensaje = document.getElementById('modalMensaje');
+  const imagenConfirmacion = document.getElementById('modalImagenConfirmacion');
   const aceptar = document.getElementById('modalAceptar');
   let pendiente = null;
 
@@ -36,6 +37,10 @@
     evento.preventDefault();
     pendiente = formulario;
     mensaje.textContent = formulario.dataset.confirmar;
+    const imagen = formulario.dataset.confirmarImagen;
+    imagenConfirmacion.hidden = !imagen;
+    if (imagen) imagenConfirmacion.src = imagen;
+    else imagenConfirmacion.removeAttribute('src');
     aceptar.disabled = false;
     confirmar.showModal();
   });
