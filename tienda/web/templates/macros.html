@@ -34,10 +34,10 @@
 </span>
 {% endmacro %}
 
-{% macro producto(codigo, nombre) %}
+{% macro producto(codigo, nombre, unidad="") %}
 <div class="producto">
   {{ miniatura(codigo) }}
-  <span><span class="nombre">{{ nombre }}</span><span class="codigo">{{ codigo }}</span></span>
+  <span><span class="nombre">{{ nombre }}</span><span class="codigo">{{ codigo }}{% if unidad %} · {{ unidad }}{% endif %}</span></span>
 </div>
 {% endmacro %}
 
@@ -55,6 +55,7 @@
       <span class="product-code">Stock: {{ p.stock }}</span>
     </div>
     <h3 class="product-title">{{ p.nombre }}</h3>
+    <p class="product-unit">Se vende por: <strong>{{ p.unidad }}</strong></p>
     <div class="product-footer">
       <span class="product-price">{{ p.precio_centimos|dinero }}</span>
       {{ caller() }}

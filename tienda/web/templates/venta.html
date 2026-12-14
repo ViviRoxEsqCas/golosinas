@@ -40,7 +40,7 @@
           {% for p in productos_validacion %}
           <option value="{{ p.codigo }}" data-label="{{ p.codigo }} · {{ p.nombre }}"
                   {% if p.codigo == valores.get("codigo", "") %}selected{% endif %}>
-            {{ p.codigo }} · {{ p.nombre }} · Stock: {{ p.stock }}
+            {{ p.codigo }} · {{ p.nombre }} · {{ p.unidad }} · Stock: {{ p.stock }}
           </option>
           {% endfor %}
         </select>
@@ -68,7 +68,7 @@
             data-carrito-agregar>
         <input type="hidden" name="codigo" value="{{ p.codigo }}"><input type="hidden" name="cantidad" value="1">
         <input type="hidden" name="desde_tarjeta" value="1">
-        <button class="btn btn-subtle" aria-label="Agregar uno de {{ p.nombre }}">{{ icono("carrito", 15) }} Agregar</button>
+        <button class="btn btn-subtle" aria-label="Agregar 1 ({{ p.unidad }}) de {{ p.nombre }}">{{ icono("carrito", 15) }} Agregar</button>
       </form>
       {% else %}<button class="btn btn-subtle" disabled>Agotado</button>{% endif %}
     {% endcall %}

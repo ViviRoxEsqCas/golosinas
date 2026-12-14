@@ -11,7 +11,7 @@
   {% for p in productos %}
   <div class="clean-list-row">
     {{ miniatura(p.codigo) }}
-    <div class="row-main"><span class="row-title">{{ p.nombre }}</span><span class="row-sub">Código {{ p.codigo }} · Stock {{ p.stock }}</span></div>
+    <div class="row-main"><span class="row-title">{{ p.nombre }}</span><span class="row-sub">Código {{ p.codigo }} · {{ p.unidad }} · Stock {{ p.stock }}</span></div>
     <div class="row-price">{{ p.precio_centimos|dinero }}</div>
     <a class="btn btn-subtle" href="{{ url_for('extras.editar', codigo=p.codigo) }}">Administrar</a>
   </div>

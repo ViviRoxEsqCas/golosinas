@@ -64,9 +64,10 @@ class Base(unittest.TestCase):
     def enviar(self, ruta, **datos):
         return self.cliente.post(ruta, data=datos, follow_redirects=True)
 
-    def registrar(self, nombre="Coco", precio="1", stock="5", **extra):
+    def registrar(self, nombre="Coco", precio="1", stock="5",
+                  unidad="Unidad", **extra):
         return self.enviar("/productos/", nombre=nombre, precio=precio,
-                           stock=stock, **extra)
+                           stock=stock, unidad=unidad, **extra)
 
     def agregar(self, codigo, cantidad):
         return self.enviar("/venta/agregar", codigo=codigo, cantidad=str(cantidad))
@@ -216,12 +217,14 @@ class CajaNegra(Base):
 
     def test_PRU13_editar_producto(self):
         self.vender("A1", 1)
-        self.enviar("/inventario/A1/editar", nombre="Chocolate negro", precio="2")
+        self.enviar("/inventario/A1/editar", nombre="Chocolate negro", precio="2",
+                    unidad="Barra de 100 g")
         self.assertEqual(self.repo.obtener_producto("A1"),
-                         Producto("A1", "Chocolate negro", 200, 9))
+                         Producto("A1", "Chocolate negro", 200, 9, "Barra de 100 g"))
         for nombre, precio, mensaje in (("Turrón", "3", "Ya existe"),
                                         ("Otro", "x", "El precio")):
-            r = self.enviar("/inventario/A1/editar", nombre=nombre, precio=precio)
+            r = self.enviar("/inventario/A1/editar", nombre=nombre, precio=precio,
+                            unidad="Unidad")
             self.assertEqual(r.status_code, 400)
             self.assertIn(mensaje, r.text)
         self.assertEqual(self.repo.obtener_producto("A1").precio_centimos, 200)
@@ -276,8 +279,35 @@ class CajaNegra(Base):
         # G7 queda con 10 (entra) y A1 con 4; los de 25 o más no entran.
         self.assertEqual(sorted(p.codigo for p in r["por_reponer"]),
                          ["A1", "B2", "C3", "G7"])
-        self.assertEqual([c for c, _, _ in r["mas_vendidos"]],
+        self.assertEqual([fila[0] for fila in r["mas_vendidos"]],
                          ["G7", "A1", "D4", "E5", "F6"])
+
+    def test_PRU27_unidad_de_venta(self):
+        for unidad in ("", "100", "x" * 31, "<b>"):
+            with self.subTest(unidad=unidad):
+                r = self.registrar("Gomitas", unidad=unidad)
+                self.assertEqual(r.status_code, 400)
+        self.registrar("Gomitas", unidad="Bolsa de 100 g")
+        self.assertIn("Bolsa de 100 g", self.cliente.get("/productos/").text)
+        self.agregar("G001", 2)
+        self.assertIn("2 × Bolsa de 100 g",
+                      self.cliente.get("/venta/?carrito=1").text)
+        self.enviar("/venta/registrar", total="200")
+        # El comprobante conserva la unidad con la que se vendió.
+        self.enviar("/inventario/G001/editar", nombre="Gomitas", precio="1",
+                    unidad="Bolsa de 250 g")
+        comprobante = self.cliente.get("/historial/1").text
+        self.assertIn("2 × Bolsa de 100 g", comprobante)
+        self.assertNotIn("Bolsa de 250 g", comprobante)
+
+    def test_PRU28_base_anterior_se_actualiza(self):
+        for tabla in ("productos", "detalle_venta"):
+            self.repo.conexion.execute(
+                f"ALTER TABLE {tabla} DROP COLUMN unidad_venta")
+        nuevo = Repositorio(self.repo.dsn)
+        self.addCleanup(nuevo.cerrar)
+        self.assertEqual(nuevo.obtener_producto("A1"),
+                         Producto("A1", "Chocolate", 150, 10, "Unidad"))
 
     def _cargar_500(self):
         for n in range(1, 498):
@@ -421,7 +451,8 @@ class CajaNegra(Base):
         app.static_folder = str(self.estaticos)
         basico = app.test_client()
         self.assertEqual(basico.get("/inventario").status_code, 404)
-        basico.post("/productos/", data={"nombre": "Coco", "precio": "1", "stock": "2"})
+        basico.post("/productos/", data={"nombre": "Coco", "precio": "1", "stock": "2",
+                                        "unidad": "Unidad"})
         basico.post("/venta/agregar", data={"codigo": "G001", "cantidad": "2"})
         basico.post("/venta/registrar", data={"total": "200"})
         self.assertEqual((self.ventas(), self.stock("G001")), (1, 0))

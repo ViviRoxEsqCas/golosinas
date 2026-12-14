@@ -13,6 +13,7 @@ from tienda.modelos import normalizar_codigo
 LARGO_MAXIMO_CODIGO = 10
 LARGO_MINIMO_LETRAS_NOMBRE = 2
 LARGO_MAXIMO_NOMBRE = 60
+LARGO_MAXIMO_UNIDAD = 30
 ENTERO_MAXIMO = 1_000_000
 PRECIO_MAXIMO_CENTIMOS = 100_000_000  # 1 000 000.00
 
@@ -63,6 +64,28 @@ def leer_nombre(texto):
             "números o signos."
         )
     return nombre
+
+
+def leer_unidad(texto):
+    """Unidad de venta, por ejemplo 'Unidad' o 'Bolsa de 100 g'."""
+    unidad = " ".join(unicodedata.normalize("NFC", texto).split())
+    if not unidad:
+        raise DatoInvalidoError("La unidad de venta es obligatoria.")
+    if len(unidad) > LARGO_MAXIMO_UNIDAD:
+        raise DatoInvalidoError(
+            f"La unidad de venta no puede superar {LARGO_MAXIMO_UNIDAD} "
+            "caracteres."
+        )
+    if not PATRON_NOMBRE.fullmatch(unidad):
+        raise DatoInvalidoError(
+            "La unidad de venta tiene caracteres no permitidos."
+        )
+    if not PATRON_LETRA.search(unidad):
+        raise DatoInvalidoError(
+            "La unidad de venta debe describirse con palabras "
+            "(ejemplo: Bolsa de 100 g)."
+        )
+    return unidad
 
 
 def leer_busqueda(texto):

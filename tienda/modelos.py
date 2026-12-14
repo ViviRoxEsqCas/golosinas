@@ -16,6 +16,7 @@ class Producto:
     nombre: str
     precio_centimos: int
     stock: int
+    unidad: str = "Unidad"  # qué recibe el cliente al pedir 1
 
 
 @dataclass(frozen=True)
@@ -34,6 +35,7 @@ class LineaVenta:
     nombre: str
     cantidad: int
     precio_centimos: int
+    unidad: str = "Unidad"  # como se vendía en ese momento
 
     @property
     def subtotal_centimos(self):

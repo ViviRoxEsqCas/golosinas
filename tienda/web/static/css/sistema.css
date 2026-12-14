@@ -55,6 +55,8 @@ td form { margin: 0; }
 .product-card .btn-subtle[disabled] { opacity: 0.55; cursor: default; }
 .product-card form { margin: 0; }
 .product-desc { margin-bottom: 0; }
+.product-unit { margin: 0 0 8px; color: var(--text-muted); font-size: 0.82rem; }
+.product-unit strong { color: var(--text-primary); font-weight: 500; }
 
 /* Miniaturas */
 .producto { display: flex; align-items: center; gap: 12px; }
@@ -88,3 +90,5 @@ body:has(dialog[open]) { overflow: hidden; }
 
 .search-icon { display: flex; }
 @media (max-width: 860px) { .visual-toast { bottom: 84px; width: max-content; } }
+.product-footer { flex-wrap: wrap; gap: 8px; }
+.product-price { white-space: nowrap; }

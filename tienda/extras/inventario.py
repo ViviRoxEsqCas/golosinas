@@ -25,18 +25,20 @@ class ServicioInventario:
             raise ProductoNoEncontradoError(f"No existe el producto '{codigo}'.")
         return producto
 
-    def editar(self, codigo, nombre, precio):
-        """Cambia nombre y precio. El código no cambia."""
+    def editar(self, codigo, nombre, precio, unidad):
+        """Cambia nombre, precio y unidad de venta. El código no cambia."""
         producto = self.obtener(codigo)
         nuevos = entradas.leer_campos({
             "nombre": (entradas.leer_nombre, nombre),
             "precio": (entradas.leer_precio, precio),
+            "unidad": (entradas.leer_unidad, unidad),
         })
         comprobar_nombre_libre(self.repositorio, nuevos["nombre"], producto.codigo)
         self.datos.actualizar_producto(
-            producto.codigo, nuevos["nombre"], nuevos["precio"])
+            producto.codigo, nuevos["nombre"], nuevos["precio"],
+            nuevos["unidad"])
         return replace(producto, nombre=nuevos["nombre"],
-                       precio_centimos=nuevos["precio"])
+                       precio_centimos=nuevos["precio"], unidad=nuevos["unidad"])
 
     def reponer(self, codigo, cantidad):
         """Suma unidades al stock. Devuelve el producto actualizado."""

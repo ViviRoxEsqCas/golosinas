@@ -9,7 +9,7 @@ from tienda.web.imagenes import (
 )
 
 rutas = Blueprint("productos", __name__, url_prefix="/productos")
-CAMPOS = ("nombre", "precio", "stock")
+CAMPOS = ("nombre", "precio", "stock", "unidad")
 
 
 def _codigo_nuevo():

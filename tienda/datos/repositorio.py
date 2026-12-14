@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS productos (
     codigo          TEXT PRIMARY KEY,
     nombre          TEXT NOT NULL,
     precio_centimos BIGINT NOT NULL CHECK (precio_centimos > 0),
-    stock           BIGINT NOT NULL CHECK (stock >= 0)
+    stock           BIGINT NOT NULL CHECK (stock >= 0),
+    unidad_venta    TEXT NOT NULL DEFAULT 'Unidad'
 );
 CREATE TABLE IF NOT EXISTS ventas (
     numero          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -30,8 +31,14 @@ CREATE TABLE IF NOT EXISTS detalle_venta (
     nombre          TEXT NOT NULL,  -- como se llamaba al venderlo
     cantidad        BIGINT NOT NULL CHECK (cantidad > 0),
     precio_centimos BIGINT NOT NULL,
+    unidad_venta    TEXT NOT NULL DEFAULT 'Unidad',
     PRIMARY KEY (numero_venta, codigo)
 );
+-- Bases creadas antes de existir la unidad de venta: se agrega sin borrar datos.
+ALTER TABLE productos
+    ADD COLUMN IF NOT EXISTS unidad_venta TEXT NOT NULL DEFAULT 'Unidad';
+ALTER TABLE detalle_venta
+    ADD COLUMN IF NOT EXISTS unidad_venta TEXT NOT NULL DEFAULT 'Unidad';
 """
 
 
@@ -77,16 +84,16 @@ class Repositorio:
     def agregar_producto(self, producto):
         with self.conexion.transaction():  # confirma al salir; revierte si hay error
             self.conexion.execute(
-                "INSERT INTO productos (codigo, nombre, precio_centimos, stock) "
-                "VALUES (%s, %s, %s, %s)",
+                "INSERT INTO productos (codigo, nombre, precio_centimos, stock, "
+                "unidad_venta) VALUES (%s, %s, %s, %s, %s)",
                 (producto.codigo, producto.nombre,
-                 producto.precio_centimos, producto.stock),
+                 producto.precio_centimos, producto.stock, producto.unidad),
             )
 
     def obtener_producto(self, codigo):
         """Devuelve el Producto con ese código, o None si no existe."""
         fila = self.conexion.execute(
-            "SELECT codigo, nombre, precio_centimos, stock "
+            "SELECT codigo, nombre, precio_centimos, stock, unidad_venta "
             "FROM productos WHERE codigo = %s",
             (codigo,),
         ).fetchone()
@@ -96,7 +103,7 @@ class Repositorio:
 
     def listar_productos(self):
         filas = self.conexion.execute(
-            "SELECT codigo, nombre, precio_centimos, stock "
+            "SELECT codigo, nombre, precio_centimos, stock, unidad_venta "
             "FROM productos ORDER BY codigo"
         )
         return [Producto(*fila) for fila in filas]
@@ -121,9 +128,10 @@ class Repositorio:
                 self._descontar_stock(linea)
                 self.conexion.execute(
                     "INSERT INTO detalle_venta (numero_venta, codigo, nombre, "
-                    "cantidad, precio_centimos) VALUES (%s, %s, %s, %s, %s)",
+                    "cantidad, precio_centimos, unidad_venta) "
+                    "VALUES (%s, %s, %s, %s, %s, %s)",
                     (numero, linea.codigo, linea.nombre,
-                     linea.cantidad, linea.precio_centimos),
+                     linea.cantidad, linea.precio_centimos, linea.unidad),
                 )
         return replace(venta, numero=numero, fecha=fecha)
 

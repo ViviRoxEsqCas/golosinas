@@ -9,7 +9,7 @@
       <tbody>
       {% for x in lineas %}
         <tr>
-          <td>{{ producto(x.codigo, x.nombre) }}</td><td class="num">{{ x.cantidad }}</td><td class="num">{{ x.precio_centimos|dinero }}</td><td class="num">{{ x.subtotal_centimos|dinero }}</td>
+          <td>{{ producto(x.codigo, x.nombre) }}</td><td class="num">{{ x.cantidad }} × {{ x.unidad }}</td><td class="num">{{ x.precio_centimos|dinero }}</td><td class="num">{{ x.subtotal_centimos|dinero }}</td>
           <td class="num">
             <form method="post" action="{{ url_for('venta.quitar') }}">
               <input type="hidden" name="codigo" value="{{ x.codigo }}"><button class="btn btn-ghost">Quitar</button>

@@ -78,7 +78,7 @@ def agregar():
         return _pagina(valores, errores, general, estado=400)
     current_app.carrito = [ItemSolicitado(x.codigo, x.cantidad) for x in venta.lineas]
     agregado = next(x for x in venta.lineas if x.codigo == nuevo.codigo)
-    mensaje = f"{agregado.nombre} agregado al carrito."
+    mensaje = f"{agregado.nombre} ({agregado.unidad}) agregado al carrito."
     if es_ajax:
         lineas = venta.lineas
         return jsonify(

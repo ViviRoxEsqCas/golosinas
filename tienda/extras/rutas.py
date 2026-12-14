@@ -47,7 +47,8 @@ def _pagina_editar(producto, valores=None, errores=None, error=None, estado=200)
     if valores is None:
         precio = producto.precio_centimos
         valores = {"nombre": producto.nombre,
-                   "precio": f"{precio // 100}.{precio % 100:02d}"}
+                   "precio": f"{precio // 100}.{precio % 100:02d}",
+                   "unidad": producto.unidad}
     return render_template(
         "extras/editar.html", producto=producto, valores=valores,
         errores=errores or {}, error=error), estado
@@ -65,6 +66,7 @@ def _pagina_editar_con_error(producto, valores, problema, estado=400):
     mostrados = {
         "nombre": producto.nombre,
         "precio": f"{precio // 100}.{precio % 100:02d}",
+        "unidad": producto.unidad,
         **valores,
     }
     return _pagina_editar(producto, mostrados, errores, general, estado)
@@ -87,7 +89,7 @@ def _aplicar(codigo, campos, operacion, mensaje):
 @rutas.post("/inventario/<codigo>/editar")
 def guardar(codigo):
     producto = _producto_o_404(codigo)
-    valores = {campo: request.form.get(campo, "") for campo in ("nombre", "precio")}
+    valores = {campo: request.form.get(campo, "") for campo in ("nombre", "precio", "unidad")}
     try:
         imagen = validar_imagen_subida(request.files.get("imagen"))
     except ErrorImagen as problema:

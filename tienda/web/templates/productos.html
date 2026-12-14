@@ -81,6 +81,7 @@
         {{ campo("precio", "Precio (Bs)", valores, errores, modo="decimal", ayuda="3.50") }}
         {{ campo("stock", "Stock inicial", valores, errores, modo="numeric", ayuda="50") }}
       </div>
+      {{ campo("unidad", "Unidad de venta", valores, errores, ayuda="Bolsa de 100 g") }}
       <label class="form-label">Fotografía del producto (opcional)
         <input class="input-base input-file" type="file" name="imagen"
                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">

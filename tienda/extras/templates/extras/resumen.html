@@ -18,7 +18,7 @@
       <thead><tr><th>Producto</th><th class="num">Stock</th></tr></thead>
       <tbody>
       {% for p in r.por_reponer %}
-        <tr><td><a href="{{ url_for('extras.editar', codigo=p.codigo) }}" style="text-decoration:none">{{ producto(p.codigo, p.nombre) }}</a></td><td class="num">{{ p.stock }}</td></tr>
+        <tr><td><a href="{{ url_for('extras.editar', codigo=p.codigo) }}" style="text-decoration:none">{{ producto(p.codigo, p.nombre, p.unidad) }}</a></td><td class="num">{{ p.stock }}</td></tr>
       {% else %}
         <tr><td colspan="2" class="nota">Nada por reponer.</td></tr>
       {% endfor %}
@@ -29,10 +29,10 @@
   <section class="bloque">
     <h2 class="section-title">Más vendidos</h2>
     <table>
-      <thead><tr><th>Producto</th><th class="num">Unidades</th></tr></thead>
+      <thead><tr><th>Producto</th><th class="num">Vendidos</th></tr></thead>
       <tbody>
-      {% for codigo, nombre, unidades in r.mas_vendidos %}
-        <tr><td>{{ producto(codigo, nombre) }}</td><td class="num">{{ unidades }}</td></tr>
+      {% for codigo, nombre, cantidad, unidad in r.mas_vendidos %}
+        <tr><td>{{ producto(codigo, nombre, unidad) }}</td><td class="num">{{ cantidad }}</td></tr>
       {% else %}
         <tr><td colspan="2" class="nota">Todavía no hay ventas.</td></tr>
       {% endfor %}

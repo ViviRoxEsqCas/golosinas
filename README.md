@@ -73,10 +73,9 @@ Se abre el navegador en `http://127.0.0.1:5000`. Para detener el sistema, pulse 
 en la consola. Si el puerto está ocupado (en macOS suele estarlo el 5000), use
 `python main.py --puerto 8000`.
 
-La primera vez se crean las tablas (en el esquema `public` de la base) con 12 golosinas
-bolivianas, con precios en bolivianos. Son **precios referenciales**: algunos se tomaron de
-un supermercado en línea (amarket.com.bo) y los artesanales son estimados; revíselos antes
-de presentar. Para volver al estado inicial, detenga el programa y vacíe las tablas:
+La primera vez se crean las tablas (en el esquema `public` de la base) con 20 golosinas,
+cada una con su unidad de venta (bolsa, caja, unidad...). Para reemplazar un catálogo que ya
+existe, ejecute `python cargar_datos.py` (usa `datos_golosinas.sql`). Para volver al estado inicial, detenga el programa y vacíe las tablas:
 
 ```
 psql "$DATABASE_URL" -c "TRUNCATE detalle_venta, ventas, productos RESTART IDENTITY"
@@ -189,6 +188,7 @@ herede la imagen de otro.
 | Nombre | Hasta 60: letras, números, espacios y `. , ' ( ) % & / + -`; al menos 2 letras. Único, sin mirar acentos | `12345`, `...`, `<b>`, emojis |
 | Precio | De 0.01 a 1 000 000, máximo 2 decimales (punto o coma) | `abc`, `-1`, `0`, `1.999`, `1,000.50`, `1e3` |
 | Stock inicial | Entero de 0 a 1 000 000 | `-1`, `2.5`, `diez` |
+| Unidad de venta | Hasta 30 caracteres permitidos en un nombre, con al menos una letra | vacío, `100`, `<b>` |
 | Cantidad a vender o reponer | Entero mayor que 0 | `0`, `1.5`, `1 0` |
 | Búsqueda | Vacía o hasta 60 caracteres de los permitidos en un nombre | `<script>`, `$` |
 
@@ -225,8 +225,8 @@ para publicarse en internet**.
 
 1. **Productos:** enviar el formulario con letras en precio y stock, y números en el nombre.
 2. Registrar un producto correcto e intentar repetir su código.
-3. Buscar `limon` (encuentra "Paleta de limón").
+3. Buscar `durazno` (encuentra "Gomitas de aros de durazno").
 4. **Nueva venta:** agregar dos productos, abrir el carrito y ver subtotales y total.
-5. Pedir 6 unidades de `G009` (hay 5): el sistema lo impide.
+5. Pedir 21 de `G019` (hay 20): el sistema lo impide.
 6. Registrar la venta y mostrar que el stock bajó.
 7. **Adicionales:** ver el comprobante, reponer stock y revisar el resumen.

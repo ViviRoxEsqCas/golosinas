@@ -6,11 +6,12 @@ class DatosExtras:
     def __init__(self, repositorio):
         self.conexion = repositorio.conexion
 
-    def actualizar_producto(self, codigo, nombre, precio_centimos):
+    def actualizar_producto(self, codigo, nombre, precio_centimos, unidad):
         with self.conexion.transaction():
             self.conexion.execute(
-                "UPDATE productos SET nombre = %s, precio_centimos = %s "
-                "WHERE codigo = %s", (nombre, precio_centimos, codigo))
+                "UPDATE productos SET nombre = %s, precio_centimos = %s, "
+                "unidad_venta = %s WHERE codigo = %s",
+                (nombre, precio_centimos, unidad, codigo))
 
     def sumar_stock(self, codigo, cantidad):
         with self.conexion.transaction():
@@ -43,12 +44,12 @@ class DatosExtras:
 
     def obtener_lineas(self, numero):
         return self.conexion.execute(
-            "SELECT codigo, nombre, cantidad, precio_centimos "
+            "SELECT codigo, nombre, cantidad, precio_centimos, unidad_venta "
             "FROM detalle_venta WHERE numero_venta = %s ORDER BY codigo",
             (numero,)).fetchall()
 
     def mas_vendidos(self, limite):
         return self.conexion.execute(
-            "SELECT codigo, MAX(nombre), CAST(SUM(cantidad) AS BIGINT) AS unidades "
-            "FROM detalle_venta GROUP BY codigo "
+            "SELECT codigo, MAX(nombre), CAST(SUM(cantidad) AS BIGINT) AS unidades, "
+            "unidad_venta FROM detalle_venta GROUP BY codigo, unidad_venta "
             "ORDER BY unidades DESC, codigo LIMIT %s", (limite,)).fetchall()

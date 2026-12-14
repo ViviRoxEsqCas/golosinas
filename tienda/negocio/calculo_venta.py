@@ -32,7 +32,7 @@ class CalculadoraVenta:
             producto = self.validador.validar(codigo, cantidad)
             linea = LineaVenta(
                 producto.codigo, producto.nombre,
-                cantidad, producto.precio_centimos,
+                cantidad, producto.precio_centimos, producto.unidad,
             )
             lineas.append(linea)
             total += linea.subtotal_centimos

@@ -50,16 +50,18 @@ class ServicioProductos:
             numero += 1
         return f"G{numero:03d}"
 
-    def registrar(self, codigo, nombre, precio, stock):
+    def registrar(self, codigo, nombre, precio, stock, unidad):
         """RF1. Recibe los textos del formulario y devuelve el Producto creado."""
         datos = entradas.leer_campos({
             "codigo": (entradas.leer_codigo, codigo),
             "nombre": (entradas.leer_nombre, nombre),
             "precio": (entradas.leer_precio, precio),
             "stock": (partial(entradas.leer_entero, campo="El stock"), stock),
+            "unidad": (entradas.leer_unidad, unidad),
         })
         producto = Producto(
-            datos["codigo"], datos["nombre"], datos["precio"], datos["stock"])
+            datos["codigo"], datos["nombre"], datos["precio"], datos["stock"],
+            datos["unidad"])
         if self.repositorio.obtener_producto(producto.codigo) is not None:
             raise ProductoDuplicadoError(
                 f"Ya existe un producto con el código {producto.codigo}."
